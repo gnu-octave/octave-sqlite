@@ -35,7 +35,7 @@ function s = __rowfilter_to_str__(rf)
       warning ("sqlite:no-datatypes", "rowfilter doest have an expressionTree function - an old function? - rowfilter is being ignored")
       s = "";
     endif
-  elseif ichar(rf)
+  elseif ischar(rf)
     s = rf;
   else
     error ("Expected RowFilter to be a rowfilter class");

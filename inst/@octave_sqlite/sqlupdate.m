@@ -53,14 +53,14 @@
 ## # create sql connection
 ## db = sqlite("mytest.db", "create");
 ## # create table (if it does not exist) and then insert 2 rows
-## t = dbtable([1;2],['Name1';'Name2'], 'VariableNames', @{'Id','Name'@});
+## t = table([1;2],['Name1';'Name2'], 'VariableNames', @{'Id','Name'@});
 ## # insert table data
 ## sqlwrite(db, "Test", t, 'ColumnType', @{'numeric', 'text'@});
 ## # make a filter to select what to update
-## rf = dbrowfilter(@{'Id'@});
+## rf = rowfilter(@{'Id'@});
 ## rf = rf.Id > 1;
 ## # update name where Id > 1
-## t = dbtable(['Name3'], 'VariableNames', @{'Name'@});
+## t = table(['Name3'], 'VariableNames', @{'Name'@});
 ## sqlupdate(db, "Test", t, rf);
 ## }
 ## @end example
@@ -84,14 +84,10 @@ function sqlupdate (db, tablename, data, filter, varargin)
     error ("Expected tablename as a string");
   endif
 
-  if isa(data, "struct")
-    data = struct2dbtable(data);
-  endif
   if isa(data, "table")
     data = table2struct(data);
-    data = struct2dbtable(data);
   endif
-  if !isa(data, "dbtable") && !isa(data, "table")
+  if ! isstruct(data)
     error ("Expected input data as a table or struct");
   endif
 
@@ -105,41 +101,36 @@ function sqlupdate (db, tablename, data, filter, varargin)
     endif
   endfor
 
-  # for some reason, the subref using '.' on data isnt working here
-  # with errors about our octave_sqlite class not found
-  # cols = data.Properties.VariableNames;
-  cols = subsref (data, substruct(".", "Properties")).VariableNames;
-  row = subsref (data, substruct("{}", {1,':'}));
+  cols = fieldnames(data)';
+  row = data(1);
 
   sql = sprintf("UPDATE %s SET ", tablename);
   for col=1:numel(cols)
     if col > 1
       sql = [sql "," ];
     endif
-    if iscell(row)
-      v = row{col};
-    else
-      v = row(col,:);
+    v = row.(cols{col});
+
+    if islogical(v)
+      if v
+        v = 1;
+      else
+        v = 0;
+      endif
     endif
 
-       if islogical(v)
-        if v
-          v = 1;
-        else
-          v = 0;
-        endif
-      endif
-
-      if isnumeric(v)
-         v = num2str(v);
-      else
-         v = ["'" v "'"];
-      endif
+    if isnumeric(v)
+       v = num2str(v);
+    else
+       v = ["'" v "'"];
+    endif
  
     sql = [sql cols{col} " = " v];
   endfor
 
-  sql = [sql " WHERE " char(filter)];
+  filter = sqlitedb.__rowfilter_to_str__(filter);
+
+  sql = [sql " WHERE " filter];
  
   execute(db, sql);
 
@@ -147,20 +138,48 @@ endfunction
 
 %!test
 %! testfile = tempname;
-%! t = dbtable([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
+%! t = struct("Id", {1;2},"Name", {'Name1';'Name2'});
+%! unwind_protect
+%!   db = sqlite(testfile, "create");
+%!   sqlwrite(db, "Test", t);
+%!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data), [2 1]);
+%!   assert({data(1).Id data(1).Name}, {1, 'Name1'}), 
+%!   assert({data(2).Id data(2).Name}, {2, 'Name2'}), 
+%!   t = struct("Name", {'Name3'});
+%!   sqlupdate(db, "Test", t, "Id == 1");
+%!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data), [2 1]);
+%!   assert({data(1).Id data(1).Name}, {1, 'Name3'}), 
+%!   assert({data(2).Id data(2).Name}, {2, 'Name2'}), 
+%!   close(db);
+%!
+%! unwind_protect_cleanup
+%!   db = 0;
+%!   
+%!   if exist(testfile, "file")
+%!     delete(testfile);
+%!   endif
+%! end_unwind_protect
+
+%!testif ; exist("struct2table") <Needs datatypes package>
+%! testfile = tempname;
+%! t = table([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
 %! unwind_protect
 %!   db = sqlite(testfile, "create");
 %!   sqlwrite(db, "Test", t);
 %!   data = sqlread(db, 'Test');
 %!   assert(size(data), [2 2]);
-%!   assert(data{:,:}, {{1; 2}, {'Name1'; 'Name2'}}), 
-%!   t = dbtable(['Name3'], 'VariableNames', {'Name'});
-%!   rf = dbrowfilter("Id");
+%!   assert({data(1,:).Id data(1,:).Name}, {1, 'Name1'}), 
+%!   assert({data(2,:).Id data(2,:).Name}, {2, 'Name2'}), 
+%!   t = table(['Name3'], 'VariableNames', {'Name'});
+%!   rf = rowfilter("Id");
 %!   rf = (rf.Id == 1);
 %!   sqlupdate(db, "Test", t, rf);
 %!   data = sqlread(db, 'Test');
 %!   assert(size(data), [2 2]);
-%!   assert(data{:,:}, {{1; 2}, {'Name3'; 'Name2'}}), 
+%!   assert({data(1,:).Id data(1,:).Name}, {1, 'Name3'}), 
+%!   assert({data(2,:).Id data(2,:).Name}, {2, 'Name2'}), 
 %!   close(db);
 %!
 %! unwind_protect_cleanup
