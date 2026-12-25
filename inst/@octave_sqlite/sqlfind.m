@@ -34,6 +34,9 @@
 ##   catalog value to match
 ##  @item Schema
 ##   schema value to match
+##  @item DataReturnFormat
+##   Specify the format of the data to be returned ("auto" (default), "table", "cellarray", "structure")@*
+##   If "auto" fetch will attempt to return as a table is fuunction exists, otherwise as a struct array.
 ##  @end table
 ## @end table
 ##
@@ -89,7 +92,16 @@ function data = sqlfind (db, pattern, varargin)
   endif
 
   # TODO: currently ignoring the properties
-  
+  format = "auto";
+ 
+  for idx=1:2:numel(varargin)
+    n = varargin{idx};
+    v = varargin{idx+1};
+    if strcmp(n, "DataReturnFormat")
+      format = v;
+    endif
+  endfor
+ 
   [~, dbname, ~] = fileparts(db.Database);
  
   query = "select name from sqlite_schema where type = 'table' AND name not like 'sqlite_%'";
@@ -97,11 +109,7 @@ function data = sqlfind (db, pattern, varargin)
     query = [query "AND name like '" pattern "'"];
   endif
 
-  tables = fetch(db, query);
-
-  # TODO: currently getting error when go to access data in table from within the @octave_sqlite folder
-  # but not as a struct
-  tables = table2struct(tables).name;
+  tables = fetch(db, query, "DataReturnFormat", "struct");
 
   tablename = {};
   catalog = {};
@@ -110,9 +118,8 @@ function data = sqlfind (db, pattern, varargin)
   columns = {};
  
   for t = 1:length(tables)
-    name = tables{t};
-    ti = fetch(db,  sprintf("pragma table_info('%s');", name));
-    ti = table2struct(ti).name;
+    name = tables(t).name;
+    ti = fetch(db,  sprintf("pragma table_info('%s');", name), "DataReturnFormat", "struct");
 
     tablename{end+1} = name;
     catalog{end+1} = dbname;
@@ -121,16 +128,41 @@ function data = sqlfind (db, pattern, varargin)
   
     cols = {};
     for j=1:length(ti)
-      cols(end+1) = ti(j);
+      cols(end+1) = ti(j).name;
     endfor
     columns{end+1} = cols;
   endfor
 
-  data = dbtable(catalog, schema, tablename, columns, type, "VariableNames", {'Catalog', 'Schema', 'Table', 'Columns', 'Type'});
-
+  data = struct('Catalog', catalog', 'Schema', schema', 'Table', tablename', 'Columns', columns', 'Type', type');
+  if strcmp(format, "table") 
+    if exist("struct2table")
+      data = struct2table(data, "AsArray", 1);
+    else
+      error ("No table functionality detected");
+    endif
+  elseif strcmp(format, "auto") 
+    if exist("struct2table")
+      data = struct2table(data, "AsArray", 1);
+    endif
+  elseif strcmp(format, "cellarray")
+    data = struct2cell(data);
+  endif
+  # otherwise already a struct
+ 
 endfunction
 
 %!test
+%! testfile = file_in_loadpath("data/bookdb.db");
+%! db = sqlite(testfile, "readonly");
+%! data = sqlfind(db, "", "DataReturnFormat", "struct");
+%! assert([size(data,1) numel(fieldnames(data))], [3 5]) 
+%!
+%! data = sqlfind(db, "Authors", "DataReturnFormat", "struct");
+%! assert([size(data,1) numel(fieldnames(data))], [1 5]);
+%! assert(data(1).Table, 'Authors')
+%! close (db);
+
+%!testif ; exist("struct2table") <Needs datatypes package>
 %! testfile = file_in_loadpath("data/bookdb.db");
 %! db = sqlite(testfile, "readonly");
 %! data = sqlfind(db, "");
@@ -138,5 +170,5 @@ endfunction
 %!
 %! data = sqlfind(db, "Authors");
 %! assert(size(data), [1 5]) 
-%! assert(data{1,3}{1}, 'Authors')
+%! assert(data{1,3}, 'Authors')
 %! close (db);
