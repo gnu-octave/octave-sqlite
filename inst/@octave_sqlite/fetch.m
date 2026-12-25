@@ -37,7 +37,10 @@
 ##  @item VariableNamingRule
 ##   String value 'preserve' (default) or 'modify' to flag renaming of variable names (currently ignored)
 ##  @item RowFilter
-##   dbrowfilter object to filter results
+##   A rowfilter object to filter results
+##  @item DataReturnFormat
+##   Specify the format of the data to be returned ("auto" (default), "table", "cellarray", "structure")@*
+##   If "auto" fetch will attempt to return as a table is fuunction exists, otherwise as a struct array.
 ##  @end table
 ## @end table
 ##
@@ -89,6 +92,7 @@ function data = fetch (db, query, varargin)
 
   maxrows = [];
   rowfilter = [];
+  format = "auto";
  
   for idx=1:2:numel(varargin)
     n = varargin{idx};
@@ -99,13 +103,13 @@ function data = fetch (db, query, varargin)
       if !ischar(v) || sum(strcmp(v, {'preserve', 'modify'})) != 1
         error ("Expected VariableNamingRule property value to be 'preserve' or 'modify'");
       endif
-      # TODO
-      #
     elseif strcmp(n, "RowFilter")
       if !isa(v, "dbrowfilter")
         error ("Expected RowFilter to be a dbrowfilter class");
       endif
       rowfilter = v;
+    elseif strcmp(n, "DataReturnFormat")
+      format = v;
     else
       error ("Unknown property name '%s'", n);
     endif
@@ -119,7 +123,22 @@ function data = fetch (db, query, varargin)
       query = [query " LIMIT " maxrows];
   endif
   data = __sqlite_fetch__(db, query);
-  data = struct2dbtable(data);
+
+  if strcmp(format, "table") 
+    if exist("struct2table")
+      data = struct2table(data, "AsArray", 1);
+    else
+      error ("No table functionality detected");
+    endif
+  elseif strcmp(format, "auto") 
+    if exist("struct2table")
+      data = struct2table(data, "AsArray", 1);
+    endif
+  elseif strcmp(format, "cellarray")
+    data = struct2cell(data);
+  endif
+  # otherwise already a struct
+ 
 endfunction
 
 %!test
