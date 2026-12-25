@@ -84,22 +84,14 @@ function sqlwrite (db, tablename, data, varargin)
     coltypes = varargin{1};  
   endif
 
-  if isa(data, "struct")
-    data = struct2dbtable(data);
-  endif
   if isa(data, "table")
     data = table2struct(data);
-    data = struct2dbtable(data);
   endif
-  if !isa(data, "dbtable") && !isa(data, "table")
+  if ! isstruct(data)
     error ("Expected input data as a table or struct");
   endif
 
-  # for some reason, the subref using '.' on data isnt working here
-  # with errors about our octave_sqlite class not found
-  # cols = data.Properties.VariableNames;
-  cols = subsref (data, substruct(".", "Properties")).VariableNames;
-
+  cols = fieldnames(data)';
   if !isempty(coltypes)
     if !iscellstr(coltypes)
       error ("Expected ColumnType to be a cell string");
@@ -120,20 +112,13 @@ function sqlwrite (db, tablename, data, varargin)
   sql = [sql ") VALUES \n"];
 
   for idx = 1:length(data)
-    row = subsref (data, substruct("{}", {idx,':'}));
+    row = data(idx);
     values = "";
     for col=1:numel(cols)
       if col > 1
         values = [values ","];
       endif
-      if iscell(row)
-        v = row{col};
-      else
-        v = row(col,:);
-      endif
-      #if iscell(v)
-      #  v = v{1};
-      #endif
+      v = row.(cols{col});
       if islogical(v)
         if v
           v = 1;
@@ -189,7 +174,29 @@ endfunction
 
 %!test
 %! testfile = tempname;
-%! t = dbtable(['Name1';'Name2'], 'VariableNames', {'Name'});
+%! t = struct("Name", {'Name1';'Name2'});
+%! unwind_protect
+%!   db = sqlite(testfile, "create");
+%!   execute(db, 'CREATE TABLE Test (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT)');
+%!   data = sqlread(db, 'Test');
+%!   assert(size(data), [0 2]);
+%!   sqlwrite(db, "Test", t);
+%!   data = sqlread(db, 'Test');
+%!   assert(size(data), [2 2]);
+%!   close(db);
+%!
+%! unwind_protect_cleanup
+%!   db = 0;
+%!   
+%!   if exist(testfile, "file")
+%!     delete(testfile);
+%!   endif
+%! end_unwind_protect
+
+
+%!testif ; exist("struct2table") <Needs datatypes package>
+%! testfile = tempname;
+%! t = table(['Name1';'Name2'], 'VariableNames', {'Name'});
 %! unwind_protect
 %!   db = sqlite(testfile, "create");
 %!   execute(db, 'CREATE TABLE Test (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT)');
@@ -211,7 +218,7 @@ endfunction
 
 %!test
 %! testfile = tempname;
-%! t = dbtable([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
+%! t = struct("Id", {1;2}, "Name", {'Name1';'Name2'});
 %! unwind_protect
 %!   db = sqlite(testfile, "create");
 %!   sqlwrite(db, "Test", t, 'ColumnType', {'numeric', 'text'});
@@ -234,7 +241,7 @@ endfunction
 
 %!test
 %! testfile = tempname;
-%! t = dbtable([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
+%! t = struct("Id", {1;2}, "Name", {'Name1';'Name2'});
 %! unwind_protect
 %!   db = sqlite(testfile, "create");
 %!   sqlwrite(db, "Test", t);
@@ -252,7 +259,7 @@ endfunction
 
 %!test
 %! testfile = tempname;
-%! t = dbtable([],[], 'VariableNames', {'Id','Name'});
+%! t = struct("Id", {}, "Name", {});
 %! unwind_protect
 %!   db = sqlite(testfile, "create");
 %!   sqlwrite(db, "Test", t);
