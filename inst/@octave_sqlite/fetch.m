@@ -104,10 +104,10 @@ function data = fetch (db, query, varargin)
         error ("Expected VariableNamingRule property value to be 'preserve' or 'modify'");
       endif
     elseif strcmp(n, "RowFilter")
-      if !isa(v, "dbrowfilter")
+      if ! (isa(v, "rowfilter") || isa("mysqldb.rowfilter"))
         error ("Expected RowFilter to be a dbrowfilter class");
       endif
-      rowfilter = v;
+      rowfilter = sqlitedb.__rowfilter_to_str__(v);
     elseif strcmp(n, "DataReturnFormat")
       format = v;
     else
@@ -150,10 +150,33 @@ endfunction
 %! assert(size(data), [1 4]) 
 %! data = fetch(db, "SELECT AuthorId FROM Authors");
 %! assert(size(data), [3 1]) 
-%! rf = dbrowfilter('AuthorId');
+%! close (db);
+
+%!testif ; exist("rowfilter") <Needs datatypes package>
+%! testfile = file_in_loadpath("data/bookdb.db");
+%! db = sqlite(testfile, "readonly");
+%! rf = rowfilter('AuthorId');
 %! data = fetch(db, "SELECT * FROM Authors", 'RowFilter', rf);
 %! assert(size(data), [3 4]) 
 %! rf = (rf.AuthorId == 1);
 %! data = fetch(db, "SELECT * FROM Authors", 'RowFilter', rf);
 %! assert(size(data), [1 4]) 
+%! close (db);
+
+%!test
+%! testfile = file_in_loadpath("data/bookdb.db");
+%! db = sqlite(testfile, "readonly");
+%! data = fetch(db, "SELECT * FROM Authors", "DataReturnFormat", "struct");
+%! assert(isstruct(data));
+%! data = fetch(db, "SELECT * FROM Authors", "DataReturnFormat", "cellarray");
+%! assert(iscell(data));
+%! if exist("table") 
+%!  data = fetch(db, "SELECT * FROM Authors", "DataReturnFormat", "table");
+%!  assert(istable(data));
+%!  data = fetch(db, "SELECT * FROM Authors", "DataReturnFormat", "auto");
+%!  assert(istable(data));
+%! else
+%!  data = fetch(db, "SELECT * FROM Authors", "DataReturnFormat", "auto");
+%!  assert(isstruct(data));
+%! endif
 %! close (db);

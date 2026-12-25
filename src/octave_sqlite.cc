@@ -459,7 +459,7 @@ bool octave_sqlite::fetch (const std::string &query, octave_value &retval)
             coldata[i].resize(dim_vector(row, 1));
       
             const char *name = sqlite3_column_name(stmt, i);
-            om.assign(name, octave_value(coldata[i]));
+            om.setfield(name, coldata[i]);
            }
 
         retval = om;

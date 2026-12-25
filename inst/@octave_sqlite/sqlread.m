@@ -38,7 +38,10 @@
 ##  @item VariableNamingRule
 ##   String value 'preserve' (default) or 'modify' to flag renaming of variable names (currently ignored)
 ##  @item RowFilter
-##   dbrowfilter object to filter results
+##   A rowfilter object to filter results
+##  @item DataReturnFormat
+##   Specify the format of the data to be returned ("auto" (default), "table", "cellarray", "structure")@*
+##   If "auto" fetch will attempt to return as a table is fuunction exists, otherwise as a struct array.
 ##  @end table
 ## @end table
 ##
@@ -100,8 +103,35 @@ endfunction
 %! assert(size(data), [3 4]) 
 %! data = sqlread(db, "Authors", 'MaxRows', 1);
 %! assert(size(data), [1 4]) 
-%! rf = dbrowfilter('AuthorId');
+%! close (db);
+
+%!testif ; exist("rowfilter") <Needs datatypes package>
+%! testfile = file_in_loadpath("data/bookdb.db");
+%! db = sqlite(testfile, "readonly");
+%! rf = rowfilter('AuthorId');
 %! rf = (rf.AuthorId == 1);
 %! data = sqlread(db, "Authors", 'RowFilter', rf);
 %! assert(size(data), [1 4]) 
+%! close (db);
+
+%!test
+%! testfile = file_in_loadpath("data/bookdb.db");
+%! db = sqlite(testfile, "readonly");
+%! data = sqlread(db, "Authors", 'DataReturnFormat', "struct");
+%! assert(isstruct(data));
+%! data = sqlread(db, "Authors", 'DataReturnFormat', "cellarray");
+%! assert(iscell(data));
+%! if exist("table") 
+%!  data = sqlread(db, "Authors", 'DataReturnFormat', "table");
+%!  assert(istable(data));
+%!  data = sqlread(db, "Authors", 'DataReturnFormat', "auto");
+%!  assert(istable(data));
+%!  data = sqlread(db, "Authors");
+%!  assert(istable(data));
+%! else
+%!  data = sqlread(db, "Authors", 'DataReturnFormat', "auto");
+%!  assert(isstruct(data));
+%!  data = sqlread(db, "Authors");
+%!  assert(isstruct(data));
+%! endif
 %! close (db);
