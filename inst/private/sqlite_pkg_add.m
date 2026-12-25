@@ -35,16 +35,39 @@ function sqlite_pkg_add ()
     # do nothing
   end_try_catch
 
-  # if table type exists, use it, otherwise use dbtable compatibility
-  if exist ("table") == 0
-    pkg_dir = fileparts (fullfile (mfilename ("fullpath")));
-    addpath(fullfile(pkg_dir, "..", "compatibility", "table"));
-  endif
+  # try load datatypes for table and possible row filter
+  try
+    if exist ("table") == 0
+      # no table stuff loaded yet
+      p = {};
+      
+      # attempt to load datatypes if we can
+      x = pkg("list", "datatypes");
 
-  # if rowfilter type exists, use it, otherwise use dbrowfilter compatibility
-  if exist ("rowfilter") == 0
-    pkg_dir = fileparts (fullfile (mfilename ("fullpath")));
-    addpath(fullfile(pkg_dir, "..", "compatibility", "rowfilter"));
-  endif
+      if !isempty(x)
+        # any loaded already ?
+        for idx=1:length(x)
+          if x{idx}.loaded == 1
+            x{1} = x{idx};
+            break;
+          endif
+        endfor
+        # not loaded, then load
+        if x{1}.loaded == 0
+          pkg("load", x{1}.name);
+        endif
+      endif
+    endif
+    if exist ("table") == 0
+      # warn that no table or rowfilter
+      persistent warned = false;
+      if (! warned)
+        warned = true;
+        warning("sqlite:no-datatypes", "Could not load table or rowfilter functionality from the datatypes package");
+      endif
+    endif
+  catch
+    # do nothing
+  end_try_catch
 
 endfunction
