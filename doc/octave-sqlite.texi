@@ -135,6 +135,10 @@ pkg load sqlite
 
 The toolkit must be loaded on each @acronym{GNU} Octave session.
 
+During load of the toolkit, if a table class/function is not available,
+the toolkit will also load the datatypes toolkit (if available)
+to provide table and rowfilter support.
+
 @c -------------------------------------------------------------------------
 @node Basic Usage Overview
 @chapter Basic Usage Overview
