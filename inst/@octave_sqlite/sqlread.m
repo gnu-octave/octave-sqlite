@@ -100,9 +100,17 @@ endfunction
 %! testfile = file_in_loadpath("data/bookdb.db");
 %! db = sqlite(testfile, "readonly");
 %! data = sqlread(db, "Authors");
-%! assert(size(data), [3 4]) 
+%! if isstruct(data)
+%!   assert([size(data,1), numel(fieldnames(data))], [3 4]) 
+%! else
+%!   assert(size(data), [3 4]) 
+%! endif
 %! data = sqlread(db, "Authors", 'MaxRows', 1);
-%! assert(size(data), [1 4]) 
+%! if isstruct(data)
+%!   assert([size(data,1) numel(fieldnames(data))], [1 4]) 
+%! else
+%!   assert(size(data), [1 4]) 
+%! endif
 %! close (db);
 
 %!testif ; exist("rowfilter") <Needs datatypes package>

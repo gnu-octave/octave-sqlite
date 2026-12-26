@@ -179,10 +179,18 @@ endfunction
 %!   db = sqlite(testfile, "create");
 %!   execute(db, 'CREATE TABLE Test (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT)');
 %!   data = sqlread(db, 'Test');
-%!   assert(size(data), [0 2]);
+%!   if isstruct(data)
+%!     assert([size(data,1) numel(fieldnames(data))], [0 2]);
+%!   else
+%!     assert(size(data), [0 2]);
+%!   endif
 %!   sqlwrite(db, "Test", t);
 %!   data = sqlread(db, 'Test');
-%!   assert(size(data), [2 2]);
+%!   if isstruct(data)
+%!     assert([size(data,1), numel(fieldnames(data))], [2 2]);
+%!   else
+%!     assert(size(data), [2 2]);
+%!   endif
 %!   close(db);
 %!
 %! unwind_protect_cleanup
@@ -223,11 +231,18 @@ endfunction
 %!   db = sqlite(testfile, "create");
 %!   sqlwrite(db, "Test", t, 'ColumnType', {'numeric', 'text'});
 %!   data = sqlread(db, 'Test');
-%!   assert(size(data), [2 2]);
-%!
+%!   if isstruct(data)
+%!     assert([size(data,1) numel(fieldnames(data))], [2 2]);
+%!   else
+%!     assert(size(data), [2 2]);
+%!   endif
 %!   sqlwrite(db, "Test", t);
 %!   data = sqlread(db, 'Test');
-%!   assert(size(data), [4 2]);
+%!   if isstruct(data)
+%!     assert([size(data,1) numel(fieldnames(data))], [4 2]);
+%!   else
+%!     assert(size(data), [4 2]);
+%!   endif
 %!
 %!   close(db);
 %!
@@ -246,7 +261,11 @@ endfunction
 %!   db = sqlite(testfile, "create");
 %!   sqlwrite(db, "Test", t);
 %!   data = sqlread(db, 'Test');
-%!   assert(size(data), [2 2]);
+%!   if isstruct(data)
+%!     assert([size(data,1) numel(fieldnames(data))], [2 2]);
+%!   else
+%!     assert(size(data), [2 2]);
+%!   endif
 %!   close(db);
 %!
 %! unwind_protect_cleanup
@@ -264,7 +283,11 @@ endfunction
 %!   db = sqlite(testfile, "create");
 %!   sqlwrite(db, "Test", t);
 %!   data = sqlread(db, 'Test');
-%!   assert(size(data), [0 2]);
+%!   if isstruct(data)
+%!     assert([size(data,1) numel(fieldnames(data))], [0 2]);
+%!   else
+%!     assert(size(data), [0 2]);
+%!   endif
 %!   close(db);
 %!
 %! unwind_protect_cleanup

@@ -144,12 +144,12 @@ endfunction
 %!test
 %! testfile = file_in_loadpath("data/bookdb.db");
 %! db = sqlite(testfile, "readonly");
-%! data = fetch(db, "SELECT * FROM Authors");
-%! assert(size(data), [3 4]) 
-%! data = fetch(db, "SELECT * FROM Authors", 'MaxRows', 1);
-%! assert(size(data), [1 4]) 
-%! data = fetch(db, "SELECT AuthorId FROM Authors");
-%! assert(size(data), [3 1]) 
+%! data = fetch(db, "SELECT * FROM Authors", "DataReturnFormat", "struct");
+%! assert([size(data,1) numel(fieldnames(data))], [3 4]) 
+%! data = fetch(db, "SELECT * FROM Authors", 'MaxRows', 1, "DataReturnFormat", "struct");
+%! assert([size(data,1) numel(fieldnames(data))], [1 4]) 
+%! data = fetch(db, "SELECT AuthorId FROM Authors", "DataReturnFormat", "struct");
+%! assert([size(data,1) numel(fieldnames(data))], [3 1]) 
 %! close (db);
 
 %!testif ; exist("rowfilter") <Needs datatypes package>

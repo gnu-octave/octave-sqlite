@@ -60,27 +60,27 @@ endfunction
 %!   db = sqlite(testfile, "create");
 %!   execute(db, 'CREATE TABLE Test (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT)');
 %!   execute(db, 'INSERT INTO Test (Name) VALUES ("Line1")');
-%!   data = sqlread(db, 'Test');
-%!   assert(size(data), [1 2]);
+%!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data), [1 1]);
 %!   db.AutoCommit = 'off';
 %!   execute(db, 'INSERT INTO Test (Name) VALUES ("Line2")');
-%!   data = sqlread(db, 'Test');
-%!   assert(size(data), [2 2]);
+%!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data), [2 1]);
 %!   close(db);
 %!
 %!   db = sqlite(testfile);
-%!   data = sqlread(db, 'Test');
-%!   assert(size(data), [1 2]);
+%!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data), [1 1]);
 %!   db.AutoCommit = 'off';
 %!   execute(db, 'INSERT INTO Test (Name) VALUES ("Line2")');
-%!   data = sqlread(db, 'Test');
-%!   assert(size(data), [2 2]);
+%!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data), [2 1]);
 %!   commit(db);
 %!   close(db);
 %!
 %!   db = sqlite(testfile);
-%!   data = sqlread(db, 'Test');
-%!   assert(size(data), [2 2]);
+%!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data), [2 1]);
 %!   close(db);
 %!
 %! unwind_protect_cleanup
