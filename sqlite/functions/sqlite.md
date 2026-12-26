@@ -2,10 +2,10 @@
 layout: "default"
 permalink: "/functions/6_sqlite/"
 pkg_name: "sqlite"
-pkg_version: "0.1.4"
+pkg_version: "0.1.5"
 pkg_description: "Basic Octave implementation of sqlite toolkit"
 title: "Sqlite Toolkit - sqlite"
-category: "Support Functions"
+category: "Support Functions (Removed)"
 func_name: "sqlite"
 navigation:
 - id: "overview"
@@ -30,9 +30,9 @@ navigation:
   name: "&nbsp;&nbsp;Database Operations"
   url: "/functions/#19_DatabaseOperations"
   subitems:
-- id: "17_SupportFunctions"
-  name: "&nbsp;&nbsp;Support Functions"
-  url: "/functions/#17_SupportFunctions"
+- id: "27_SupportFunctions(Removed)"
+  name: "&nbsp;&nbsp;Support Functions (Removed)"
+  url: "/functions/#27_SupportFunctions(Removed)"
   subitems:
 - id: "news"
   name: "News"

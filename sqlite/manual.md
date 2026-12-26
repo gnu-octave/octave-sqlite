@@ -3,7 +3,7 @@ layout: "default"
 permalink: "/manual/"
 title: "Sqlite Toolkit - Manual"
 pkg_name: "sqlite"
-version: "0.1.4"
+version: "0.1.5"
 description: "Basic Octave implementation of sqlite toolkit"
 navigation:
 - id: "overview"
@@ -72,12 +72,10 @@ navigation:
       <li><a id="toc-_0040octave_005fsqlite_002frollback" href="#g_t_0040octave_005fsqlite_002frollback">3.4.3 @octave_sqlite/rollback</a></li>
       <li><a id="toc-_0040octave_005fsqlite_002fsqlupdate" href="#g_t_0040octave_005fsqlite_002fsqlupdate">3.4.4 @octave_sqlite/sqlupdate</a></li>
     </ul></li>
-    <li><a id="toc-Support-Functions" href="#Support-Functions">3.5 Support Functions</a>
+    <li><a id="toc-Support-Functions-_0028Removed_0029" href="#Support-Functions-_0028Removed_0029">3.5 Support Functions (Removed)</a>
     <ul class="toc-numbered-mark">
       <li><a id="toc-dbrowfilter" href="#dbrowfilter">3.5.1 dbrowfilter</a></li>
       <li><a id="toc-dbtable" href="#dbtable">3.5.2 dbtable</a></li>
-      <li><a id="toc-readdbtable" href="#readdbtable">3.5.3 readdbtable</a></li>
-      <li><a id="toc-struct2dbtable" href="#struct2dbtable">3.5.4 struct2dbtable</a></li>
     </ul></li>
   </ul></li>
   <li><a id="toc-GNU-General-Public-License" href="#Copying">Appendix A GNU General Public License</a></li>
@@ -106,7 +104,7 @@ to successfully install the toolkit.
 the octave-sqlite website using the following command within <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
-<pre class="example-preformatted">pkg install https://github.com/gnu-octave/octave-sqlite/releases/download/v0.1.4/octave-sqlite-0.1.4.tar.gz
+<pre class="example-preformatted">pkg install https://github.com/gnu-octave/octave-sqlite/releases/download/v0.1.5/octave-sqlite-0.1.5.tar.gz
 </pre></div>
 <p>On Octave 7.2 and later, the package can be installed using the following command within
 <abbr class="acronym">GNU</abbr> Octave:
@@ -124,7 +122,7 @@ the octave-sqlite website using the following command within <abbr class="acrony
 <abbr class="acronym">GNU</abbr> Octave, the package can be installed using the following command within <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
-<pre class="example-preformatted">pkg install octave-sqlite-0.1.4.tar.gz
+<pre class="example-preformatted">pkg install octave-sqlite-0.1.5.tar.gz
 </pre></div>
 </div>
 <div class="section-level-extent" id="Loading">
@@ -137,6 +135,10 @@ the toolkit must be loaded using the pkg load command:
 <pre class="example-preformatted">pkg load sqlite
 </pre></div>
 <p>The toolkit must be loaded on each <abbr class="acronym">GNU</abbr> Octave session.
+</p>
+<p>During load of the toolkit, if a table class/function is not available,
+the toolkit will also load the datatypes toolkit (if available)
+to provide table and rowfilter support.
 </p>
 <hr>
 </div>
@@ -269,6 +271,10 @@ close(db)
 <dt>Schema</dt>
 <dd><p>schema value to match
   </p></dd>
+<dt>DataReturnFormat</dt>
+<dd><p>Specify the format of the data to be returned (&quot;auto&quot; (default), &quot;table&quot;, &quot;cellarray&quot;, &quot;structure&quot;)<br>
+   If &quot;auto&quot; fetch will attempt to return as a table is fuunction exists, otherwise as a struct array.
+  </p></dd>
 </dl>
 </dd>
 </dl>
@@ -391,7 +397,11 @@ close(db)
 <dd><p>String value &rsquo;preserve&rsquo; (default) or &rsquo;modify&rsquo; to flag renaming of variable names (currently ignored)
   </p></dd>
 <dt>RowFilter</dt>
-<dd><p>dbrowfilter object to filter results
+<dd><p>A rowfilter object to filter results
+  </p></dd>
+<dt>DataReturnFormat</dt>
+<dd><p>Specify the format of the data to be returned (&quot;auto&quot; (default), &quot;table&quot;, &quot;cellarray&quot;, &quot;structure&quot;)<br>
+   If &quot;auto&quot; fetch will attempt to return as a table is fuunction exists, otherwise as a struct array.
   </p></dd>
 </dl>
 </dd>
@@ -451,7 +461,11 @@ close(db)
 <dd><p>String value &rsquo;preserve&rsquo; (default) or &rsquo;modify&rsquo; to flag renaming of variable names (currently ignored)
   </p></dd>
 <dt>RowFilter</dt>
-<dd><p>dbrowfilter object to filter results
+<dd><p>A rowfilter object to filter results
+  </p></dd>
+<dt>DataReturnFormat</dt>
+<dd><p>Specify the format of the data to be returned (&quot;auto&quot; (default), &quot;table&quot;, &quot;cellarray&quot;, &quot;structure&quot;)<br>
+   If &quot;auto&quot; fetch will attempt to return as a table is fuunction exists, otherwise as a struct array.
   </p></dd>
 </dl>
 </dd>
@@ -535,7 +549,7 @@ close(db)
  # create sql connection
  db = sqlite(&quot;mytest.db&quot;, &quot;create&quot;);
  # create table (if it does not exist) and then insert 2 rows
- t = dbtable([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
+ t = table([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
  # insert table data
  sqlwrite(db, &quot;Test&quot;, t, 'ColumnType', {'numeric', 'text'});
  </code>
@@ -702,14 +716,14 @@ close(db)
  # create sql connection
  db = sqlite(&quot;mytest.db&quot;, &quot;create&quot;);
  # create table (if it does not exist) and then insert 2 rows
- t = dbtable([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
+ t = table([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
  # insert table data
  sqlwrite(db, &quot;Test&quot;, t, 'ColumnType', {'numeric', 'text'});
  # make a filter to select what to update
- rf = dbrowfilter({'Id'});
+ rf = rowfilter({'Id'});
  rf = rf.Id &gt; 1;
  # update name where Id &gt; 1
- t = dbtable(['Name3'], 'VariableNames', {'Name'});
+ t = table(['Name3'], 'VariableNames', {'Name'});
  sqlupdate(db, &quot;Test&quot;, t, rf);
  </code>
 </pre></div>
@@ -718,186 +732,19 @@ close(db)
 <hr>
 </div>
 </div>
-<div class="section-level-extent" id="Support-Functions">
-<h3 class="section" id="Support-Functions-1">3.5 Support Functions</h3>
-<a class="index-entry-id" id="index-Support-Functions"></a>
+<div class="section-level-extent" id="Support-Functions-_0028Removed_0029">
+<h3 class="section" id="Support-Functions-_0028Removed_0029-1">3.5 Support Functions (Removed)</h3>
+<a class="index-entry-id" id="index-Support-Functions-_0028Removed_0029"></a>
 <div class="subsection-level-extent" id="dbrowfilter">
 <h4 class="subsection">3.5.1 dbrowfilter</h4>
 <a class="index-entry-id" id="index-dbrowfilter"></a>
-<dl class="first-deftypefn def-block">
-<dt class="deftypefn def-line" id="index-dbrowfilter_0028C_0029"><span><code class="def-type"><var class="var">rowfilt</var> =</code> <strong class="def-name">dbrowfilter(<var class="var">C</var>)</strong></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-dbrowfilter_0028T_0029"><span><code class="def-type"><var class="var">rowfilt</var> =</code> <strong class="def-name">dbrowfilter(<var class="var">T</var>)</strong></span></dt>
-<dd><p>Create an unconstrained dbrowfilter object with columns names.
-</p>
-<h4 class="subsubheading" id="Inputs-11">Inputs</h4>
-<dl class="table">
-<dt><var class="var">C</var></dt>
-<dd><p>A column name, cell array of column names.
-</p></dd>
-<dt><var class="var">T</var></dt>
-<dd><p>A table to use for column names.
-</p></dd>
-</dl>
-<h4 class="subsubheading" id="Outputs-11">Outputs</h4>
-<dl class="table">
-<dt><var class="var">rowfilt</var></dt>
-<dd><p>a dbrowfilter object
-</p></dd>
-</dl>
-<h4 class="subsubheading" id="Object-Properties-1">Object Properties</h4>
-<p>Object properties are the names of the columns on creation of the filter.
-</p>
-<p>Constraints can be set on a specific field of the filter by setting a
- comparison value for the variable name.
-</p>
-<h4 class="subsubheading" id="Examples-9">Examples</h4>
-<div class="example">
-<pre class="example-preformatted"><code class="code">
- # create a dbrowfilter with 2 columns
- rf = dbrowfilter({'Column1', 'Column2'});
- # add a constraint for Column1 &gt; 10
- rfc = rf.Column1 &gt; 10
- </code>
-</pre></div>
-<p><strong class="strong">See also:</strong> dbtable.
-</p></dd></dl>
-</div>
+<p>replaces by datatypes rowfilter
+</p></div>
 <div class="subsection-level-extent" id="dbtable">
 <h4 class="subsection">3.5.2 dbtable</h4>
 <a class="index-entry-id" id="index-dbtable"></a>
-<dl class="first-deftypefn def-block">
-<dt class="deftypefn def-line" id="index-dbtable_0028_0029"><span><code class="def-type"><var class="var">table</var> =</code> <strong class="def-name">dbtable()</strong></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-dbtable-1"><span><code class="def-type"><var class="var">table</var> =</code> <strong class="def-name">dbtable</strong> <code class="def-code-arguments">(<var class="var">var1</var>, &hellip; <var class="var">varn</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-dbtable-2"><span><code class="def-type"><var class="var">table</var> =</code> <strong class="def-name">dbtable</strong> <code class="def-code-arguments">(&hellip; <var class="var">propertyname</var>, <var class="var">propertyvalue</var>)</code></span></dt>
-<dd><p>Create a table of data
+<p>replaced by datatypes table
 </p>
-<p>dbtable is a basic implementation of a table type to avoid dependencies on other packages.
-</p>
-<h4 class="subsubheading" id="Inputs-12">Inputs</h4>
-<dl class="table">
-<dt><var class="var">var1</var> &hellip; <var class="var">varn</var></dt>
-<dd><p>Variables or data to be used as the column data of the table. When the input is a variable,
- the variable name will be used as the column name, otherwise the columns will be Var1 &hellip;
- VarN.
-</p></dd>
-<dt><var class="var">propertyname</var>, <var class="var">propertyvalue</var></dt>
-<dd><p>Property name/value pairs, where known property names are:
-  </p><dl class="table">
-<dt>VariableNames</dt>
-<dd><p>A cell string matching the number of input columns with the name to use for the
-  </p></dd>
-<dt>DimensionNames</dt>
-<dd><p>A cell string matching of length 2 for using as dimension access. If not specified
-  it will be &quot;Rows&quot; and &quot;Variables&quot;.
-  </p></dd>
-</dl>
-</dd>
-</dl>
-<h4 class="subsubheading" id="Outputs-12">Outputs</h4>
-<dl class="table">
-<dt><var class="var">table</var></dt>
-<dd><p>a dbtable object
-</p></dd>
-</dl>
-<h4 class="subsubheading" id="Object-Properties-2">Object Properties</h4>
-<p>A dbtable object has the following properties:
-</p><dl class="table">
-<dt>Properties</dt>
-<dd><p>A table properties struct.
-</p>
-<p>The table struct includes fields:
-  </p><dl class="table">
-<dt>Description</dt>
-<dd><p>Text table description
-  </p></dd>
-<dt>DimensionNames</dt>
-<dd><p>Cell array of Row and Variable dimension names
-  </p></dd>
-<dt>VariableNames</dt>
-<dd><p>Cell array of variable (column) names
-  </p></dd>
-<dt>UserData</dt>
-<dd><p>User data value
-  </p></dd>
-</dl>
-</dd>
-</dl>
-<h4 class="subsubheading" id="Examples-10">Examples</h4>
-<p>Directly create a 2 column table from input of each column
-</p><div class="example">
-<pre class="example-preformatted"><code class="code">
- t = dbtable([0;1;3], [2;4;6]);
- </code>
-</pre></div>
-<p>Directly create a 2 column table from input of each column, and specify variable
- names
-</p><div class="example">
-<pre class="example-preformatted"><code class="code">
- t = dbtable([0;1;3], [2;4;6], &quot;VariableNames&quot;, {'Variable1', 'Variable2'});
- </code>
-</pre></div>
-<p>Create a 2 column table from 2 variables V1, V2
-</p><div class="example">
-<pre class="example-preformatted"><code class="code">
- V1 = [0;1;3];
- V2 = [2;4;6];
- t = dbtable(V1, V2);
- </code>
-</pre></div>
-<p><strong class="strong">See also:</strong> readdbtable, struct2dbtable.
-</p></dd></dl>
-</div>
-<div class="subsection-level-extent" id="readdbtable">
-<h4 class="subsection">3.5.3 readdbtable</h4>
-<a class="index-entry-id" id="index-readdbtable"></a>
-<dl class="first-deftypefn def-block">
-<dt class="deftypefn def-line" id="index-readdbtable-1"><span><code class="def-type"><var class="var">t</var> =</code> <strong class="def-name">readdbtable</strong> <code class="def-code-arguments">(<var class="var">filename</var>)</code></span></dt>
-<dd><p>Create a dbtable from a file
-</p>
-<p>Currently, this is using a very simplistic approach to read data from a CSV
- formatted file only.
-</p>
-<h4 class="subsubheading" id="Inputs-13">Inputs</h4>
-<dl class="table">
-<dt><var class="var">filename</var></dt>
-<dd><p>Filename for file containing tabular data
-</p></dd>
-</dl>
-<h4 class="subsubheading" id="Outputs-13">Outputs</h4>
-<dl class="table">
-<dt><var class="var">t</var></dt>
-<dd><p>a dbtable of the read data
-</p></dd>
-</dl>
-</dd></dl>
-</div>
-<div class="subsection-level-extent" id="struct2dbtable">
-<h4 class="subsection">3.5.4 struct2dbtable</h4>
-<a class="index-entry-id" id="index-struct2dbtable"></a>
-<dl class="first-deftypefn def-block">
-<dt class="deftypefn def-line" id="index-struct2dbtable-1"><span><code class="def-type"><var class="var">t</var> =</code> <strong class="def-name">struct2dbtable</strong> <code class="def-code-arguments">(<var class="var">astruct</var>)</code></span></dt>
-<dd><p>Create a dbtable from a struct
-</p>
-<p>This function uses the field names and data of the fields to create a table
- representation of the struct.
-</p>
-<p>Each fieldname will be a variable in the table. The data for each variable
- will be the data of the fieldname, and is expected to be a uniform size for
- all fields in the struct.
-</p>
-<h4 class="subsubheading" id="Inputs-14">Inputs</h4>
-<dl class="table">
-<dt><var class="var">astruct</var></dt>
-<dd><p>A struct with same number of elements in each field
-</p></dd>
-</dl>
-<h4 class="subsubheading" id="Outputs-14">Outputs</h4>
-<dl class="table">
-<dt><var class="var">t</var></dt>
-<dd><p>a dbtable of the <var class="var">astruct</var> data
-</p></dd>
-</dl>
-</dd></dl>
 <hr>
 </div>
 </div>
@@ -1565,7 +1412,7 @@ first, please read <a class="url" href="http://www.gnu.org/philosophy/why-not-lg
 <h2 class="unnumbered" id="Index-1">Index</h2>
  
 <div class="printindex cp-printindex">
-<table class="cp-letters-header-printindex"><tr><th>Jump to: &nbsp; </th><td><a class="summary-letter-printindex" href="#Index_cp_letter-B"><b>B</b></a>
+<table class="index-letters-header-printindex cp-letters-header-printindex"><tr><th>Jump to: &nbsp; </th><td><a class="summary-letter-printindex" href="#Index_cp_letter-B"><b>B</b></a>
  &nbsp; 
 <a class="summary-letter-printindex" href="#Index_cp_letter-C"><b>C</b></a>
  &nbsp; 
@@ -1588,64 +1435,61 @@ first, please read <a class="url" href="http://www.gnu.org/philosophy/why-not-lg
 <a class="summary-letter-printindex" href="#Index_cp_letter-W"><b>W</b></a>
  &nbsp; 
 </td></tr></table>
-<table class="cp-entries-printindex">
-<tr><td></td><th class="entries-header-printindex">Index Entry</th><th class="sections-header-printindex">Section</th></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-B">B</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Basic-Usage-Overview">Basic Usage Overview</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-C">C</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-close">close</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Close-the-database">Close the database</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-commit">commit</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Connection-to-a-sqlite-database">Connection to a sqlite database</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-copyright">copyright</a></td><td class="printindex-index-section"><a href="#Copying">Copying</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-D">D</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Database-Operations">Database Operations</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-dbrowfilter">dbrowfilter</a></td><td class="printindex-index-section"><a href="#Support-Functions">Support Functions</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-dbtable">dbtable</a></td><td class="printindex-index-section"><a href="#Support-Functions">Support Functions</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-E">E</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-execute">execute</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Exporting-Data">Exporting Data</a></td><td class="printindex-index-section"><a href="#Exporting-Data">Exporting Data</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-F">F</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-fetch">fetch</a></td><td class="printindex-index-section"><a href="#Importing-Data">Importing Data</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Function-Reference">Function Reference</a></td><td class="printindex-index-section"><a href="#Function-Reference">Function Reference</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-I">I</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Importing-Data">Importing Data</a></td><td class="printindex-index-section"><a href="#Importing-Data">Importing Data</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Installing-and-loading">Installing and loading</a></td><td class="printindex-index-section"><a href="#Installing-and-loading">Installing and loading</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-isopen">isopen</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-L">L</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Loading">Loading</a></td><td class="printindex-index-section"><a href="#Installing-and-loading">Installing and loading</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-O">O</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Off_002dline-install">Off-line install</a></td><td class="printindex-index-section"><a href="#Installing-and-loading">Installing and loading</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Online-install">Online install</a></td><td class="printindex-index-section"><a href="#Installing-and-loading">Installing and loading</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-R">R</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Read-a-table">Read a table</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-readdbtable">readdbtable</a></td><td class="printindex-index-section"><a href="#Support-Functions">Support Functions</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-rollback">rollback</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-S">S</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-sqlfind">sqlfind</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-sqlite">sqlite</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-SQLITE-connection">SQLITE connection</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-sqlread">sqlread</a></td><td class="printindex-index-section"><a href="#Importing-Data">Importing Data</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-sqlupdate">sqlupdate</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-sqlwrite">sqlwrite</a></td><td class="printindex-index-section"><a href="#Exporting-Data">Exporting Data</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-struct2dbtable">struct2dbtable</a></td><td class="printindex-index-section"><a href="#Support-Functions">Support Functions</a></td></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-Support-Functions">Support Functions</a></td><td class="printindex-index-section"><a href="#Support-Functions">Support Functions</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
-<tr><th id="Index_cp_letter-W">W</th></tr>
-<tr><td></td><td class="printindex-index-entry"><a href="#index-warranty">warranty</a></td><td class="printindex-index-section"><a href="#Copying">Copying</a></td></tr>
-<tr><td colspan="3"><hr></td></tr>
+<table class="index-entries-printindex cp-entries-printindex">
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-B">B</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Basic-Usage-Overview">Basic Usage Overview</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-C">C</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-close">close</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Close-the-database">Close the database</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-commit">commit</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Connection-to-a-sqlite-database">Connection to a sqlite database</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-copyright">copyright</a></td><td class="printindex-index-section"><a href="#Copying">Copying</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-D">D</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Database-Operations">Database Operations</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-dbrowfilter">dbrowfilter</a></td><td class="printindex-index-section"><a href="#Support-Functions-_0028Removed_0029">Support Functions (Removed)</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-dbtable">dbtable</a></td><td class="printindex-index-section"><a href="#Support-Functions-_0028Removed_0029">Support Functions (Removed)</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-E">E</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-execute">execute</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Exporting-Data">Exporting Data</a></td><td class="printindex-index-section"><a href="#Exporting-Data">Exporting Data</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-F">F</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-fetch">fetch</a></td><td class="printindex-index-section"><a href="#Importing-Data">Importing Data</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Function-Reference">Function Reference</a></td><td class="printindex-index-section"><a href="#Function-Reference">Function Reference</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-I">I</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Importing-Data">Importing Data</a></td><td class="printindex-index-section"><a href="#Importing-Data">Importing Data</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Installing-and-loading">Installing and loading</a></td><td class="printindex-index-section"><a href="#Installing-and-loading">Installing and loading</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-isopen">isopen</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-L">L</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Loading">Loading</a></td><td class="printindex-index-section"><a href="#Installing-and-loading">Installing and loading</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-O">O</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Off_002dline-install">Off-line install</a></td><td class="printindex-index-section"><a href="#Installing-and-loading">Installing and loading</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Online-install">Online install</a></td><td class="printindex-index-section"><a href="#Installing-and-loading">Installing and loading</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-R">R</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Read-a-table">Read a table</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-rollback">rollback</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-S">S</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-sqlfind">sqlfind</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-sqlite">sqlite</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-SQLITE-connection">SQLITE connection</a></td><td class="printindex-index-section"><a href="#SQLITE-connection">SQLITE connection</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-sqlread">sqlread</a></td><td class="printindex-index-section"><a href="#Importing-Data">Importing Data</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-sqlupdate">sqlupdate</a></td><td class="printindex-index-section"><a href="#Database-Operations">Database Operations</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-sqlwrite">sqlwrite</a></td><td class="printindex-index-section"><a href="#Exporting-Data">Exporting Data</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Support-Functions-_0028Removed_0029">Support Functions (Removed)</a></td><td class="printindex-index-section"><a href="#Support-Functions-_0028Removed_0029">Support Functions (Removed)</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
+<tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-W">W</th></tr>
+<tr><td class="printindex-index-entry"><a href="#index-warranty">warranty</a></td><td class="printindex-index-section"><a href="#Copying">Copying</a></td></tr>
+<tr><td colspan="2"><hr></td></tr>
 </table>
-<table class="cp-letters-footer-printindex"><tr><th>Jump to: &nbsp; </th><td><a class="summary-letter-printindex" href="#Index_cp_letter-B"><b>B</b></a>
+<table class="index-letters-footer-printindex cp-letters-footer-printindex"><tr><th>Jump to: &nbsp; </th><td><a class="summary-letter-printindex" href="#Index_cp_letter-B"><b>B</b></a>
  &nbsp; 
 <a class="summary-letter-printindex" href="#Index_cp_letter-C"><b>C</b></a>
  &nbsp; 

@@ -2,10 +2,10 @@
 layout: "default"
 permalink: "/functions/@octave_sqlite/24_octavesqlitesqlupdate/"
 pkg_name: "sqlite"
-pkg_version: "0.1.4"
+pkg_version: "0.1.5"
 pkg_description: "Basic Octave implementation of sqlite toolkit"
 title: "Sqlite Toolkit - @octave_sqlite/sqlupdate"
-category: "Support Functions"
+category: "Support Functions (Removed)"
 func_name: "@octave_sqlite/sqlupdate"
 navigation:
 - id: "overview"
@@ -30,9 +30,9 @@ navigation:
   name: "&nbsp;&nbsp;Database Operations"
   url: "/functions/#19_DatabaseOperations"
   subitems:
-- id: "17_SupportFunctions"
-  name: "&nbsp;&nbsp;Support Functions"
-  url: "/functions/#17_SupportFunctions"
+- id: "27_SupportFunctions(Removed)"
+  name: "&nbsp;&nbsp;Support Functions (Removed)"
+  url: "/functions/#27_SupportFunctions(Removed)"
   subitems:
 - id: "news"
   name: "News"
@@ -85,14 +85,14 @@ navigation:
  # create sql connection
  db = sqlite(&quot;mytest.db&quot;, &quot;create&quot;);
  # create table (if it does not exist) and then insert 2 rows
- t = dbtable([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
+ t = table([1;2],['Name1';'Name2'], 'VariableNames', {'Id','Name'});
  # insert table data
  sqlwrite(db, &quot;Test&quot;, t, 'ColumnType', {'numeric', 'text'});
  # make a filter to select what to update
- rf = dbrowfilter({'Id'});
+ rf = rowfilter({'Id'});
  rf = rf.Id &gt; 1;
  # update name where Id &gt; 1
- t = dbtable(['Name3'], 'VariableNames', {'Name'});
+ t = table(['Name3'], 'VariableNames', {'Name'});
  sqlupdate(db, &quot;Test&quot;, t, rf);
  </code>
  </pre></div>

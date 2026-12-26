@@ -2,10 +2,10 @@
 layout: "default"
 permalink: "/functions/@octave_sqlite/22_octavesqlitesqlfind/"
 pkg_name: "sqlite"
-pkg_version: "0.1.4"
+pkg_version: "0.1.5"
 pkg_description: "Basic Octave implementation of sqlite toolkit"
 title: "Sqlite Toolkit - @octave_sqlite/sqlfind"
-category: "Support Functions"
+category: "Support Functions (Removed)"
 func_name: "@octave_sqlite/sqlfind"
 navigation:
 - id: "overview"
@@ -30,9 +30,9 @@ navigation:
   name: "&nbsp;&nbsp;Database Operations"
   url: "/functions/#19_DatabaseOperations"
   subitems:
-- id: "17_SupportFunctions"
-  name: "&nbsp;&nbsp;Support Functions"
-  url: "/functions/#17_SupportFunctions"
+- id: "27_SupportFunctions(Removed)"
+  name: "&nbsp;&nbsp;Support Functions (Removed)"
+  url: "/functions/#27_SupportFunctions(Removed)"
   subitems:
 - id: "news"
   name: "News"
@@ -62,6 +62,10 @@ navigation:
   </p></dd>
 <dt>Schema</dt>
 <dd><p>schema value to match
+  </p></dd>
+<dt>DataReturnFormat</dt>
+<dd><p>Specify the format of the data to be returned (&quot;auto&quot; (default), &quot;table&quot;, &quot;cellarray&quot;, &quot;structure&quot;)<br>
+   If &quot;auto&quot; fetch will attempt to return as a table is fuunction exists, otherwise as a struct array.
   </p></dd>
 </dl>
 </dd>
