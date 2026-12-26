@@ -30,6 +30,8 @@ The toolkit can be installed in Octave 6.0 and greater.  It has a dependency
 on the SQLITE library (<https://www.sqlite.org/>), so it must be installed in 
 order to successfully install the toolkit.
 
+The toolkit will use the datatypes package for table and rowfilter support if available.
+
 The toolkit can be installed in Octave 7.2+ using the command:
 
     pkg install -forge sqlite
