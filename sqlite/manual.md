@@ -27,6 +27,7 @@ navigation:
   name: "&nbsp;&nbsp; Function Reference"
   url: "/manual/#Function-Reference-1"
 ---
+{% raw %}
 <div class="top-level-extent" id="Top">
 <h1 class="top" id="Introduction">Introduction</h1>
 <p>The Octave SQLITE toolkit is a set of SQLITE routines for GNU Octave
@@ -1516,3 +1517,4 @@ first, please read <a class="url" href="http://www.gnu.org/philosophy/why-not-lg
  
 </div>
 </div>
+{% endraw %}

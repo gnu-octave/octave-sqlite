@@ -41,7 +41,7 @@ navigation:
   name: "Manual"
   url: "/manual"
 ---
-<dl class="first-deftypefn def-block">
+{% raw %}<dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-rollback"><span><strong class="def-name">rollback</strong> <code class="def-code-arguments">(<var class="var">db</var>)</code></span></dt>
 <dd><p>Rollback changes to a database
 </p>
@@ -76,4 +76,4 @@ navigation:
 
 
 <p><strong class="strong">See also:</strong> sqlite, commit.
- </p></dd></dl>
+ </p></dd></dl>{% endraw %}

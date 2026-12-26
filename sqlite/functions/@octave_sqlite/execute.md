@@ -41,7 +41,7 @@ navigation:
   name: "Manual"
   url: "/manual"
 ---
-<dl class="first-deftypefn def-block">
+{% raw %}<dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-execute"><span><strong class="def-name">execute</strong> <code class="def-code-arguments">(<var class="var">db</var>, <var class="var">sqlquery</var>)</code></span></dt>
 <dd><p>Execute a SQL statement on a sqlite database
 </p>
@@ -74,4 +74,4 @@ navigation:
 
 
 <p><strong class="strong">See also:</strong> sqlite, fetch.
- </p></dd></dl>
+ </p></dd></dl>{% endraw %}

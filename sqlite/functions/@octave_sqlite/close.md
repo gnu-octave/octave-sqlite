@@ -41,7 +41,7 @@ navigation:
   name: "Manual"
   url: "/manual"
 ---
-<dl class="first-deftypefn def-block">
+{% raw %}<dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-close"><span><strong class="def-name">close</strong> <code class="def-code-arguments">(<var class="var">db</var>)</code></span></dt>
 <dd><p>Close a sqlite connection
 </p>
@@ -59,4 +59,4 @@ navigation:
 </p>
 
 <p><strong class="strong">See also:</strong> sqlite, isopen.
- </p></dd></dl>
+ </p></dd></dl>{% endraw %}
