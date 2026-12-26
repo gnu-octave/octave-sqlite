@@ -1,3 +1,10 @@
+Summary of important user-visible changes for sqlite 0.1.5:
+-------------------------------------------------------------------
+
+  ** Use datatypes table and rowfilter rather than dbtable, dbrowfilter
+
+  ** add 'DataReturnFormat' property to sqlread, fetch
+
 Summary of important user-visible changes for sqlite 0.1.4:
 -------------------------------------------------------------------
 

@@ -14,6 +14,6 @@ Database Operations
   @octave_sqlite/execute
   @octave_sqlite/rollback
   @octave_sqlite/sqlupdate
-Support Functions (Deprecated)
+Support Functions (Removed)
   dbtable = replaced by datatypes table
   dbrowfilter = replaces by datatypes rowfilter
