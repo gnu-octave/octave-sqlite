@@ -105,7 +105,7 @@ function data = fetch (db, query, varargin)
       endif
     elseif strcmp(n, "RowFilter")
       if ! (isa(v, "rowfilter") || isa("mysqldb.rowfilter"))
-        error ("Expected RowFilter to be a dbrowfilter class");
+        error ("Expected RowFilter to be a rowfilter class");
       endif
       rowfilter = sqlitedb.__rowfilter_to_str__(v);
     elseif strcmp(n, "DataReturnFormat")

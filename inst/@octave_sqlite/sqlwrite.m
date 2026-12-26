@@ -56,7 +56,7 @@
 ## # create sql connection
 ## db = sqlite("mytest.db", "create");
 ## # create table (if it does not exist) and then insert 2 rows
-## t = dbtable([1;2],['Name1';'Name2'], 'VariableNames', @{'Id','Name'@});
+## t = table([1;2],['Name1';'Name2'], 'VariableNames', @{'Id','Name'@});
 ## # insert table data
 ## sqlwrite(db, "Test", t, 'ColumnType', @{'numeric', 'text'@});
 ## }
