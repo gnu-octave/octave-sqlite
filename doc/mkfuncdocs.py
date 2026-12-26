@@ -16,7 +16,7 @@
 ## along with this program.  If not, see
 ## <https://www.gnu.org/licenses/>.
 
-## mkfuncdocs v1.0.10
+## mkfuncdocs v1.0.11
 ## mkfuncdocs.py will attempt to extract the help texts from functions in src
 ## dirs, extracting only those that are in the specifed INDEX file and output them
 ## to stdout in texi format
@@ -277,7 +277,9 @@ def read_index (filename, ignore):
 
   return index;
 
+
 def find_class_file(fname, paths):
+  # remove this now ?
   
   for f in paths:
       # class constructor ?
@@ -299,6 +301,69 @@ def find_class_file(fname, paths):
           if os.path.isfile(name):
             return name, 0
   return None, -1
+
+
+def find_class_func_file_r(path, parts):
+  p = parts[0]
+
+  #sys.stderr.write(" |-> {} / {}\n".format(path, p))
+
+  if len(parts) == 1:
+    name = path + "/" + p + ".m"
+    if os.path.isfile(name):
+      return name, 0
+    name = path + "/@" + p + "/" + p + ".m"
+    if os.path.isfile(name):
+      return name, 0
+
+  if len(parts) == 2:
+    name = path + "/" + p + ".m"
+    if os.path.isfile(name):
+      l = find_function_line_in_file(name, parts[1])
+      if l != -1:
+        return name, l
+    name = path + "/@" + p + "/" + p + ".m"
+    if os.path.isfile(name):
+      l = find_function_line_in_file(name, parts[1])
+      if l != -1:
+        return name, l
+
+  if len(parts) > 1:
+    parts.pop(0)
+    name = path + "/" + p
+    if os.path.isdir(name):
+      name, line = find_class_func_file_r(name, parts)
+      if name:
+        return name, line
+    name = path + "/@" + p
+    if os.path.isdir(name):
+      name, line = find_class_func_file_r(name, parts)
+      if name:
+        return name, line
+
+    name = path + "/+" + p
+    if os.path.isdir(name):
+      name, line = find_class_func_file_r(name, parts)
+      if name:
+        return name, line
+
+  return None, -1
+ 
+def find_class_func_file(fname, paths):
+  if "." in fname:
+    func = fname.split(".")[-1]
+  else:
+    func = fname
+
+  parts = fname.split(".")
+
+  for f in paths:
+      name, line = find_class_func_file_r(f, parts)
+      if name:
+        return name, line
+
+  return None, -1
+
 
 def find_func_file(fname, paths, prefix, scanfiles=False):
   for f in paths:
@@ -392,8 +457,10 @@ def process_function_help(g_name, f, options, is_subgroup=False):
         path = f
         ref = f.split(".")[-1]
         name = f.split(".")[-1]
-        filename, lineno = find_class_file(path, options["srcdir"])
+        #filename, lineno = find_class_file(path, options["srcdir"])
+        filename, lineno = find_class_func_file(path, options["srcdir"])
 
+        """
         if not filename:
           parts = f.split('.')
           cnt  = 0
@@ -408,6 +475,8 @@ def process_function_help(g_name, f, options, is_subgroup=False):
           name = f;
           ref = parts[-1]
           filename, lineno = find_func_file(path, options["srcdir"], options["funcprefix"])
+          sys.stderr.write(" - {} {} {}\n".format(path, filename, lineno))
+        """
 
       elif "/" in f:
         path = f
