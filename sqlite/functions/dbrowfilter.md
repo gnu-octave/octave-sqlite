@@ -2,10 +2,10 @@
 layout: "default"
 permalink: "/functions/11_dbrowfilter/"
 pkg_name: "sqlite"
-pkg_version: "0.1.4"
+pkg_version: "0.1.5"
 pkg_description: "Basic Octave implementation of sqlite toolkit"
 title: "Sqlite Toolkit - dbrowfilter"
-category: "Support Functions"
+category: "Support Functions (Removed)"
 func_name: "dbrowfilter"
 navigation:
 - id: "overview"
@@ -30,9 +30,9 @@ navigation:
   name: "&nbsp;&nbsp;Database Operations"
   url: "/functions/#19_DatabaseOperations"
   subitems:
-- id: "17_SupportFunctions"
-  name: "&nbsp;&nbsp;Support Functions"
-  url: "/functions/#17_SupportFunctions"
+- id: "27_SupportFunctions(Removed)"
+  name: "&nbsp;&nbsp;Support Functions (Removed)"
+  url: "/functions/#27_SupportFunctions(Removed)"
   subitems:
 - id: "news"
   name: "News"
@@ -41,44 +41,4 @@ navigation:
   name: "Manual"
   url: "/manual"
 ---
-<dl class="first-deftypefn def-block">
-<dt class="deftypefn def-line" id="index-dbrowfilter_0028C_0029"><span><code class="def-type"><var class="var">rowfilt</var> =</code> <strong class="def-name">dbrowfilter(<var class="var">C</var>)</strong></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-dbrowfilter_0028T_0029"><span><code class="def-type"><var class="var">rowfilt</var> =</code> <strong class="def-name">dbrowfilter(<var class="var">T</var>)</strong></span></dt>
-<dd><p>Create an unconstrained dbrowfilter object with columns names.
-</p>
-<h4 class="subsubheading" id="Inputs"><span>Inputs</span></h4>
-<dl class="table">
-<dt><var class="var">C</var></dt>
-<dd><p>A column name, cell array of column names.
- </p></dd>
-<dt><var class="var">T</var></dt>
-<dd><p>A table to use for column names.
- </p></dd>
-</dl>
-
-<h4 class="subsubheading" id="Outputs"><span>Outputs</span></h4>
-<dl class="table">
-<dt><var class="var">rowfilt</var></dt>
-<dd><p>a dbrowfilter object
- </p></dd>
-</dl>
-
-<h4 class="subsubheading" id="Object-Properties"><span>Object Properties</span></h4>
-<p>Object properties are the names of the columns on creation of the filter.
-</p>
-<p>Constraints can be set on a specific field of the filter by setting a
- comparison value for the variable name.
-</p>
-<h4 class="subsubheading" id="Examples"><span>Examples</span></h4>
-<div class="example">
-<pre class="example-preformatted"> <code class="code">
- # create a dbrowfilter with 2 columns
- rf = dbrowfilter({'Column1', 'Column2'});
- # add a constraint for Column1 &gt; 10
- rfc = rf.Column1 &gt; 10
- </code>
- </pre></div>
-
-
-<p><strong class="strong">See also:</strong> dbtable.
- </p></dd></dl>
+{% raw %}replaces by datatypes rowfilter{% endraw %}

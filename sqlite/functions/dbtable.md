@@ -2,10 +2,10 @@
 layout: "default"
 permalink: "/functions/7_dbtable/"
 pkg_name: "sqlite"
-pkg_version: "0.1.4"
+pkg_version: "0.1.5"
 pkg_description: "Basic Octave implementation of sqlite toolkit"
 title: "Sqlite Toolkit - dbtable"
-category: "Support Functions"
+category: "Support Functions (Removed)"
 func_name: "dbtable"
 navigation:
 - id: "overview"
@@ -30,9 +30,9 @@ navigation:
   name: "&nbsp;&nbsp;Database Operations"
   url: "/functions/#19_DatabaseOperations"
   subitems:
-- id: "17_SupportFunctions"
-  name: "&nbsp;&nbsp;Support Functions"
-  url: "/functions/#17_SupportFunctions"
+- id: "27_SupportFunctions(Removed)"
+  name: "&nbsp;&nbsp;Support Functions (Removed)"
+  url: "/functions/#27_SupportFunctions(Removed)"
   subitems:
 - id: "news"
   name: "News"
@@ -41,91 +41,4 @@ navigation:
   name: "Manual"
   url: "/manual"
 ---
-<dl class="first-deftypefn def-block">
-<dt class="deftypefn def-line" id="index-dbtable_0028_0029"><span><code class="def-type"><var class="var">table</var> =</code> <strong class="def-name">dbtable()</strong></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-dbtable"><span><code class="def-type"><var class="var">table</var> =</code> <strong class="def-name">dbtable</strong> <code class="def-code-arguments">(<var class="var">var1</var>, &hellip; <var class="var">varn</var>)</code></span></dt>
-<dt class="deftypefnx def-cmd-deftypefn def-line" id="index-dbtable-1"><span><code class="def-type"><var class="var">table</var> =</code> <strong class="def-name">dbtable</strong> <code class="def-code-arguments">(&hellip; <var class="var">propertyname</var>, <var class="var">propertyvalue</var>)</code></span></dt>
-<dd><p>Create a table of data
-</p>
-<p>dbtable is a basic implementation of a table type to avoid dependencies on other packages.
-</p>
-<h4 class="subsubheading" id="Inputs"><span>Inputs</span></h4>
-<dl class="table">
-<dt><var class="var">var1</var> &hellip; <var class="var">varn</var></dt>
-<dd><p>Variables or data to be used as the column data of the table. When the input is a variable,
- the variable name will be used as the column name, otherwise the columns will be Var1 &hellip;
- VarN.
- </p></dd>
-<dt><var class="var">propertyname</var>, <var class="var">propertyvalue</var></dt>
-<dd><p>Property name/value pairs, where known property names are:
-  </p><dl class="table">
-<dt>VariableNames</dt>
-<dd><p>A cell string matching the number of input columns with the name to use for the
-  </p></dd>
-<dt>DimensionNames</dt>
-<dd><p>A cell string matching of length 2 for using as dimension access. If not specified
-  it will be &quot;Rows&quot; and &quot;Variables&quot;.
-  </p></dd>
-</dl>
-</dd>
-</dl>
-
-<h4 class="subsubheading" id="Outputs"><span>Outputs</span></h4>
-<dl class="table">
-<dt><var class="var">table</var></dt>
-<dd><p>a dbtable object
- </p></dd>
-</dl>
-
-<h4 class="subsubheading" id="Object-Properties"><span>Object Properties</span></h4>
-<p>A dbtable object has the following properties:
- </p><dl class="table">
-<dt>Properties</dt>
-<dd><p>A table properties struct.
-</p>
-<p>The table struct includes fields:
-  </p><dl class="table">
-<dt>Description</dt>
-<dd><p>Text table description
-  </p></dd>
-<dt>DimensionNames</dt>
-<dd><p>Cell array of Row and Variable dimension names
-  </p></dd>
-<dt>VariableNames</dt>
-<dd><p>Cell array of variable (column) names
-  </p></dd>
-<dt>UserData</dt>
-<dd><p>User data value
-  </p></dd>
-</dl>
-</dd>
-</dl>
-
-<h4 class="subsubheading" id="Examples"><span>Examples</span></h4>
-<p>Directly create a 2 column table from input of each column
- </p><div class="example">
-<pre class="example-preformatted"> <code class="code">
- t = dbtable([0;1;3], [2;4;6]);
- </code>
- </pre></div>
-
-<p>Directly create a 2 column table from input of each column, and specify variable 
- names
- </p><div class="example">
-<pre class="example-preformatted"> <code class="code">
- t = dbtable([0;1;3], [2;4;6], &quot;VariableNames&quot;, {'Variable1', 'Variable2'});
- </code>
- </pre></div>
-
-<p>Create a 2 column table from 2 variables V1, V2
- </p><div class="example">
-<pre class="example-preformatted"> <code class="code">
- V1 = [0;1;3];
- V2 = [2;4;6];
- t = dbtable(V1, V2);
- </code>
- </pre></div>
-
-
-<p><strong class="strong">See also:</strong> readdbtable, struct2dbtable.
- </p></dd></dl>
+{% raw %}replaced by datatypes table{% endraw %}

@@ -72,9 +72,11 @@ categories:
   - id: "7_dbtable"
     name: "dbtable"
     description: "replaced by datatypes table"
+    url: "/functions/7_dbtable/"
   - id: "11_dbrowfilter"
     name: "dbrowfilter"
     description: "replaces by datatypes rowfilter"
+    url: "/functions/11_dbrowfilter/"
   groups:
 navigation:
 - id: "overview"
