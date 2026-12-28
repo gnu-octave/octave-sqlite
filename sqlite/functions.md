@@ -69,6 +69,12 @@ categories:
 - id: "27_SupportFunctions(Removed)"
   description: "Support Functions (Removed)"
   functions:
+  - id: "7_dbtable"
+    name: "dbtable"
+    description: "replaced by datatypes table"
+  - id: "11_dbrowfilter"
+    name: "dbrowfilter"
+    description: "replaces by datatypes rowfilter"
   groups:
 navigation:
 - id: "overview"
