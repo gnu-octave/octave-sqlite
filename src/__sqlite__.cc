@@ -98,7 +98,7 @@ Private function\n \
 {
   init_types ();
 
-  if (args.length () != 2 || 
+  if (args.length () < 2 || 
       args(0).type_id () != octave_sqlite::static_type_id ())
     {
       print_usage ();
@@ -116,7 +116,10 @@ Private function\n \
 
   db = &((octave_sqlite &)rep);
 
-  return octave_value(db->execute(args(1).string_value()));
+  if (args.length() > 2)
+    return octave_value(db->execute(args(1).string_value(), args(2).cell_value()));
+  else
+    return octave_value(db->execute(args(1).string_value()));
 }
 
 // PKG_ADD: autoload ("__sqlite_fetch__", "__sqlite__.oct");

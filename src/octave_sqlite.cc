@@ -376,6 +376,45 @@ bool octave_sqlite::execute (const std::string &query)
   return res == 0;
 }
 
+// execute with input parameters
+bool octave_sqlite::execute (const std::string &query, const Cell &parms)
+{
+  sqlite3_stmt *stmt;
+
+  int res = sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, NULL);
+  if(res != SQLITE_OK)
+    {
+      error ("error preparing statement %s", error_string(db, res).c_str()); 
+      return false;
+    }
+
+  for (size_t i = 0; i < parms.numel(); i++)
+    {
+      octave_value ov = parms(i);
+
+      // bind depending on type
+      if (ov.is_uint64_type() || ov.is_int64_type())
+        sqlite3_bind_int64(stmt, i+1, (sqlite3_int64)ov.int64_value());
+      else if (ov.islogical())
+        sqlite3_bind_int(stmt, i+1, ov.is_true() ? 1 : 0);
+      else if (ov.isnumeric())
+        sqlite3_bind_double(stmt, i+1, ov.double_value());
+      else
+        sqlite3_bind_text(stmt, i+1, ov.string_value().c_str(), -1, SQLITE_TRANSIENT);
+    }
+
+  res = sqlite3_step(stmt);
+  if (res != SQLITE_DONE && res != SQLITE_OK)
+    {
+      error ("error executing statement %s",  error_string(db, res).c_str()); 
+    }
+
+  sqlite3_finalize(stmt);
+
+  return res == SQLITE_DONE || res == SQLITE_OK;
+}
+
+
 bool octave_sqlite::fetch (const std::string &query, octave_value &retval)
 {
   sqlite3_stmt *stmt;

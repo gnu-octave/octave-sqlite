@@ -60,6 +60,7 @@ public:
   bool create (const std::string &filename, const std::string &mode);
   void close (void);
   bool execute (const std::string &query);
+  bool execute (const std::string &query, const Cell &parms);
   bool fetch (const std::string &query, octave_value &retval);
 
   bool rollback (void);

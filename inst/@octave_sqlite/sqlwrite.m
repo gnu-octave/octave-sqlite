@@ -103,6 +103,7 @@ function sqlwrite (db, tablename, data, varargin)
   endif
 
   sql = sprintf ('INSERT INTO %s (', tablename);
+  bind_data = {};
   for col=1:numel(cols)
     if col > 1
       sql = [sql "," ];
@@ -127,12 +128,14 @@ function sqlwrite (db, tablename, data, varargin)
         endif
       endif
 
-      if isnumeric(v)
-         v = num2str(v);
-      else
-         v = ["'" v "'"];
-      endif
-      values = [values v];
+      #if isnumeric(v)
+      #   v = num2str(v);
+      #else
+      #   v = ["'" v "'"];
+      #endif
+      #values = [values v];
+      bind_data{end+1} = v;
+      values = [values "?"];
 
     endfor
 
@@ -145,6 +148,7 @@ function sqlwrite (db, tablename, data, varargin)
 
   # create table if ne need to ?
   s = fetch(db, sprintf("SELECT name FROM sqlite_master WHERE type='table' AND name='%s';", tablename));
+
   if isempty(s)
     if isempty(coltypes)
       coltypes = {};
@@ -163,11 +167,11 @@ function sqlwrite (db, tablename, data, varargin)
     endfor 
     tsql = [tsql ")"];
 
-    execute(db, tsql);
+    __sqlite_execute__(db, tsql);
   endif
 
   if ! isempty(data)
-    execute(db, sql);
+    __sqlite_execute__(db, sql, bind_data);
   endif
 
 endfunction
@@ -290,6 +294,37 @@ endfunction
 %!   endif
 %!   close(db);
 %!
+%! unwind_protect_cleanup
+%!   db = 0;
+%!   
+%!   if exist(testfile, "file")
+%!     delete(testfile);
+%!   endif
+%! end_unwind_protect
+
+%!test
+%! # check precision of doubles isnt getting rid of digits, and other data types
+%! testfile = tempname;
+%! t = struct("Id", {int8(1); int64(2); 3}, "Value", {pi; 17.0000001; Inf}, 'Name', {"Pi value"; "Value with a '"; ""}, "Flag", {true; false; NaN});
+%! unwind_protect
+%!   db = sqlite(testfile, "create");
+%!   sqlwrite(db, "Test", t);
+%!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(isstruct(data));
+%!   assert(size(data), [3 1]);
+%!   close(db);
+%!   assert(data(1).Id, 1);
+%!   assert(data(1).Value, pi, 10*eps);
+%!   assert(data(1).Name, "Pi value");
+%!   assert(data(1).Flag, 1);
+%!   assert(data(2).Id, 2);
+%!   assert(data(2).Value, 17.0000001, 10*eps);
+%!   assert(data(2).Name, "Value with a '");
+%!   assert(data(2).Flag, 0);
+%!   assert(data(3).Id, 3);
+%!   assert(data(3).Value, Inf, 10*eps);
+%!   assert(data(3).Name, "");
+%!   assert(data(3).Flag, []);
 %! unwind_protect_cleanup
 %!   db = 0;
 %!   
