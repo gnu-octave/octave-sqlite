@@ -105,34 +105,23 @@ function sqlupdate (db, tablename, data, filter, varargin)
   row = data(1);
 
   sql = sprintf("UPDATE %s SET ", tablename);
+  bind_data = {};
   for col=1:numel(cols)
     if col > 1
       sql = [sql "," ];
     endif
     v = row.(cols{col});
 
-    if islogical(v)
-      if v
-        v = 1;
-      else
-        v = 0;
-      endif
-    endif
-
-    if isnumeric(v)
-       v = num2str(v);
-    else
-       v = ["'" v "'"];
-    endif
+    bind_data{end+1} = v;
  
-    sql = [sql cols{col} " = " v];
+    sql = [sql cols{col} " = ?"];
   endfor
 
   filter = sqlitedb.__rowfilter_to_str__(filter);
 
   sql = [sql " WHERE " filter];
  
-  execute(db, sql);
+  __sqlite_execute__(db, sql, bind_data);
 
 endfunction
 
