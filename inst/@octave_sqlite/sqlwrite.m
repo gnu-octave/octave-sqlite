@@ -120,20 +120,6 @@ function sqlwrite (db, tablename, data, varargin)
         values = [values ","];
       endif
       v = row.(cols{col});
-      if islogical(v)
-        if v
-          v = 1;
-        else
-          v = 0;
-        endif
-      endif
-
-      #if isnumeric(v)
-      #   v = num2str(v);
-      #else
-      #   v = ["'" v "'"];
-      #endif
-      #values = [values v];
       bind_data{end+1} = v;
       values = [values "?"];
 
