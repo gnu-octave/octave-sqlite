@@ -111,6 +111,29 @@ function sqlupdate (db, tablename, data, filter, varargin)
       sql = [sql "," ];
     endif
     v = row.(cols{col});
+    if iscomplex(v)
+      error ("Insertion of complex data in column '%s'  data is not supported", cols{col});
+    elseif isa(v,"uint8")
+      if !isvector(v)
+        error ("Insertion of non vector uint8 data in column '%s' is not supported", cols{col});
+      endif
+    elseif !ischar(v)
+      if numel(v) > 1
+        error ("Insertion of non scalar data in column '%s' is not supported", cols{col});
+      endif
+      if isfloat(v) && isfinite(v) && fix(v) == v
+        # convert whole numbers to int64 if can
+        if v <= intmax("int64") && v >= intmin("int64")
+          v = int64(v);
+        endif
+      endif
+      if isa(v, "uint64") && v > intmax("int64")
+        error ("uint64 data in column %s exceeds value %d and can not be stored",  cols{col}, intmax("int64"));
+      endif
+ 
+    elseif (size(v,1) > 1)
+      error ("Insertion of multiline strings in column '%s' is not supported", cols{col});
+    endif
 
     bind_data{end+1} = v;
  
