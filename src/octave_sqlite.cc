@@ -393,7 +393,9 @@ bool octave_sqlite::execute (const std::string &query, const Cell &parms)
       octave_value ov = parms(i);
 
       // bind depending on type
-      if (ov.is_uint64_type() || ov.is_int64_type())
+      if(!ov.is_string() && ov.isempty())
+        sqlite3_bind_null(stmt, i+1);
+      else if (ov.is_uint64_type() || ov.is_int64_type())
         sqlite3_bind_int64(stmt, i+1, (sqlite3_int64)ov.int64_value());
       else if (ov.is_uint8_type() && ov.numel() > 1)
         {
@@ -405,7 +407,13 @@ bool octave_sqlite::execute (const std::string &query, const Cell &parms)
       else if (ov.isnumeric())
         sqlite3_bind_double(stmt, i+1, ov.double_value());
       else
-        sqlite3_bind_text(stmt, i+1, ov.string_value().c_str(), -1, SQLITE_TRANSIENT);
+        {
+          std::string val = ov.string_value();
+	  if (val.find('\0') == std::string::npos) 
+            sqlite3_bind_text(stmt, i+1, val.c_str(), val.size(), SQLITE_TRANSIENT);
+	  else
+            sqlite3_bind_blob(stmt, i+1, val.data(), val.size(), SQLITE_TRANSIENT);
+        }
     }
 
   res = sqlite3_step(stmt);
