@@ -395,6 +395,11 @@ bool octave_sqlite::execute (const std::string &query, const Cell &parms)
       // bind depending on type
       if (ov.is_uint64_type() || ov.is_int64_type())
         sqlite3_bind_int64(stmt, i+1, (sqlite3_int64)ov.int64_value());
+      else if (ov.is_uint8_type() && ov.numel() > 1)
+        {
+          uint8NDArray arr = ov.uint8_array_value();
+          sqlite3_bind_blob(stmt, i+1, arr.fortran_vec(), arr.numel(), SQLITE_TRANSIENT);
+        }
       else if (ov.islogical())
         sqlite3_bind_int(stmt, i+1, ov.is_true() ? 1 : 0);
       else if (ov.isnumeric())
@@ -406,12 +411,15 @@ bool octave_sqlite::execute (const std::string &query, const Cell &parms)
   res = sqlite3_step(stmt);
   if (res != SQLITE_DONE && res != SQLITE_OK)
     {
-      error ("error executing statement %s",  error_string(db, res).c_str()); 
+      std::string err = error_string(db, res);
+      sqlite3_finalize(stmt);
+      error ("error executing statement %s",  err.c_str()); 
+      return 0;
     }
 
   sqlite3_finalize(stmt);
 
-  return res == SQLITE_DONE || res == SQLITE_OK;
+  return (res == SQLITE_DONE || res == SQLITE_OK);
 }
 
 
@@ -511,7 +519,10 @@ bool octave_sqlite::fetch (const std::string &query, octave_value &retval)
 
   if (rc != 0)
     {
-      error ("error executing statement %s",  error_string(db, rc).c_str()); 
+      std::string err = error_string(db, rc);
+      sqlite3_finalize(stmt);
+      error ("error executing statement %s",  err.c_str()); 
+      return 0;
     }
 
   sqlite3_finalize(stmt);

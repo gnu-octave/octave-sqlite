@@ -103,62 +103,96 @@ function sqlwrite (db, tablename, data, varargin)
   endif
 
   sql = sprintf ('INSERT INTO %s (', tablename);
+  values = "";
   bind_data = {};
   for col=1:numel(cols)
     if col > 1
       sql = [sql "," ];
+      values = [values ","];
     endif
     sql = [sql cols{col}];
+    values = [values "?"];
   endfor
-  sql = [sql ") VALUES \n"];
+  sql = [sql ") VALUES \n(" values ")"];
 
+  # try to check validity of data
   for idx = 1:length(data)
     row = data(idx);
-    values = "";
     for col=1:numel(cols)
-      if col > 1
-        values = [values ","];
-      endif
       v = row.(cols{col});
-      bind_data{end+1} = v;
-      values = [values "?"];
-
+      if iscomplex(v)
+        error ("Insertion of complex data in column '%s'  data is not supported", cols{col});
+      elseif isa(v,"uint8")
+        if !isvector(v)
+          error ("Insertion of non vector uint8 data in column '%s' is not supported", cols{col});
+        endif
+      elseif !ischar(v)
+        if numel(v) > 1
+          error ("Insertion of non scalar data in column '%s' is not supported", cols{col});
+        endif
+      elseif (size(v,1) > 1)
+        error ("Insertion of multiline strings in column '%s' is not supported", cols{col});
+      endif
     endfor
-
-    if idx > 1
-      sql = [sql ",\n"];
-    endif
-    sql = [sql "(" values ")"];
-
   endfor
 
-  # create table if ne need to ?
-  s = fetch(db, sprintf("SELECT name FROM sqlite_master WHERE type='table' AND name='%s';", tablename));
+  # table exists ?
+  table_exists = !isempty(fetch(db, sprintf("SELECT name FROM sqlite_master WHERE type='table' AND name='%s';", tablename)));
 
-  if isempty(s)
-    if isempty(coltypes)
-      coltypes = {};
-      # currently assign all columns to numeric if not specified as it will
-      # handle all types of data
-      for col=1:numel(cols)
-        coltypes{end+1} = "numeric";
-      endfor
-    endif
-    tsql = sprintf("CREATE TABLE %s (", tablename);
-    for idx=1:numel(coltypes)
-      if idx > 1
-        tsql = [tsql ", "];
+  __sqlite_execute__(db, "SAVEPOINT start_insert");
+  unwind_protect
+    try
+
+      # create table if we need to ?
+      if ! table_exists
+        if isempty(coltypes)
+          coltypes = {};
+          # currently assign all columns to numeric if not specified as it will
+          # handle all types of data
+          for col=1:numel(cols)
+            coltypes{end+1} = "numeric";
+          endfor
+        endif
+        tsql = sprintf("CREATE TABLE %s (", tablename);
+        for idx=1:numel(coltypes)
+          if idx > 1
+            tsql = [tsql ", "];
+          endif
+          tsql = [tsql sprintf("%s %s", cols{idx}, coltypes{idx})];
+        endfor 
+        tsql = [tsql ")"];
+
+        __sqlite_execute__(db, tsql);
       endif
-      tsql = [tsql sprintf("%s %s", cols{idx}, coltypes{idx})];
-    endfor 
-    tsql = [tsql ")"];
 
-    __sqlite_execute__(db, tsql);
-  endif
-
-  if ! isempty(data)
-    __sqlite_execute__(db, sql, bind_data);
-  endif
+      if ! isempty(data)
+        for idx = 1:length(data)
+          row = data(idx);
+          bind_data = {};
+          for col=1:numel(cols)
+            v = row.(cols{col});
+            if isfloat(v) && isfinite(v) && fix(v) == v
+             # convert whole numbers to int64 if can
+             if v <= intmax("int64") && v >= intmin("int64")
+               v = int64(v);
+             endif
+            endif
+            if isa(v, "uint64") && v > intmax("int64")
+              error ("uint64 data in column %s exceeds value %d and can not be stored",  cols{col}, intmax("int64"));
+            endif
+            bind_data{end+1} = v;
+          endfor
+          __sqlite_execute__(db, sql, bind_data);
+        endfor
+      endif
+    catch err
+      # error occured so rill back
+       __sqlite_execute__(db, "ROLLBACK TO start_insert");
+      rethrow (err);
+    end_try_catch
+  unwind_protect_cleanup
+    __sqlite_execute__(db, "RELEASE start_insert");
+  end_unwind_protect
 
 endfunction
 
