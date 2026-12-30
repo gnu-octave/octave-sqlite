@@ -120,10 +120,13 @@ function sqlwrite (db, tablename, data, varargin)
     row = data(idx);
     for col=1:numel(cols)
       v = row.(cols{col});
+      if ! (isnumeric(v) || ischar(v) || islogical(v))
+        error ("Insertion of %s data in column '%s' data is not supported", class(v), cols{col});
+      endif
       if iscomplex(v)
-        error ("Insertion of complex data in column '%s'  data is not supported", cols{col});
+        error ("Insertion of complex data in column '%s' data is not supported", cols{col});
       elseif isa(v,"uint8")
-        if !isvector(v)
+        if !isvector(v) && !isempty(v)
           error ("Insertion of non vector uint8 data in column '%s' is not supported", cols{col});
         endif
       elseif !ischar(v)
@@ -140,59 +143,69 @@ function sqlwrite (db, tablename, data, varargin)
   table_exists = !isempty(fetch(db, sprintf("SELECT name FROM sqlite_master WHERE type='table' AND name='%s';", tablename)));
 
   __sqlite_execute__(db, "SAVEPOINT start_insert");
-  unwind_protect
-    try
+  try
 
-      # create table if we need to ?
-      if ! table_exists
-        if isempty(coltypes)
-          coltypes = {};
-          # currently assign all columns to numeric if not specified as it will
-          # handle all types of data
-          for col=1:numel(cols)
-            coltypes{end+1} = "numeric";
-          endfor
-        endif
-        tsql = sprintf("CREATE TABLE %s (", tablename);
-        for idx=1:numel(coltypes)
-          if idx > 1
-            tsql = [tsql ", "];
-          endif
-          tsql = [tsql sprintf("%s %s", cols{idx}, coltypes{idx})];
-        endfor 
-        tsql = [tsql ")"];
+    # create table if we need to ?
+     if ! table_exists
+       if isempty(coltypes)
+         coltypes = {};
+         # currently assign all columns to numeric if not specified as it will
+         # handle all types of data
+         for col=1:numel(cols)
+           coltypes{end+1} = "numeric";
+         endfor
+       endif
+       tsql = sprintf("CREATE TABLE %s (", tablename);
+       for idx=1:numel(coltypes)
+         if idx > 1
+           tsql = [tsql ", "];
+         endif
+         tsql = [tsql sprintf("%s %s", cols{idx}, coltypes{idx})];
+       endfor 
+       tsql = [tsql ")"];
 
-        __sqlite_execute__(db, tsql);
-      endif
+       __sqlite_execute__(db, tsql);
+     endif
 
-      if ! isempty(data)
-        for idx = 1:length(data)
-          row = data(idx);
-          bind_data = {};
-          for col=1:numel(cols)
-            v = row.(cols{col});
-            if isfloat(v) && isfinite(v) && fix(v) == v
-             # convert whole numbers to int64 if can
-             if v <= intmax("int64") && v >= intmin("int64")
-               v = int64(v);
-             endif
+     if ! isempty(data)
+       for idx = 1:length(data)
+         row = data(idx);
+         bind_data = {};
+         for col=1:numel(cols)
+           v = row.(cols{col});
+           if issparse(v)
+             v = full(v);
+           endif
+           if isfloat(v) && isfinite(v) && fix(v) == v
+            # convert whole numbers to int64 if can
+            if v < intmax("int64") && v >= intmin("int64")
+              v = int64(v);
             endif
-            if isa(v, "uint64") && v > intmax("int64")
-              error ("uint64 data in column %s exceeds value %d and can not be stored",  cols{col}, intmax("int64"));
-            endif
-            bind_data{end+1} = v;
-          endfor
-          __sqlite_execute__(db, sql, bind_data);
-        endfor
-      endif
-    catch err
-      # error occured so rill back
+           endif
+           if isa(v, "uint64") && v > intmax("int64")
+             error ("uint64 data in column %s exceeds value %d and can not be stored",  cols{col}, intmax("int64"));
+           endif
+           bind_data{end+1} = v;
+         endfor
+         __sqlite_execute__(db, sql, bind_data);
+       endfor
+     endif
+     __sqlite_execute__(db, "RELEASE start_insert");
+   catch err
+     # error occured so try roll back, ignoring errors
+     try
        __sqlite_execute__(db, "ROLLBACK TO start_insert");
-      rethrow (err);
-    end_try_catch
-  unwind_protect_cleanup
-    __sqlite_execute__(db, "RELEASE start_insert");
-  end_unwind_protect
+     catch
+       # do nothing
+     end_try_catch
+     try
+       __sqlite_execute__(db, "RELEASE start_insert");
+     catch
+       # do nothing
+     end_try_catch
+
+     rethrow (err);
+   end_try_catch
 
 endfunction
 

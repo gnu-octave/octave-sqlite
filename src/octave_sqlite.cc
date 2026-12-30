@@ -379,7 +379,7 @@ bool octave_sqlite::execute (const std::string &query)
 // execute with input parameters
 bool octave_sqlite::execute (const std::string &query, const Cell &parms)
 {
-  sqlite3_stmt *stmt;
+  sqlite3_stmt *stmt = nullptr;
 
   int res = sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, NULL);
   if(res != SQLITE_OK)
@@ -388,6 +388,15 @@ bool octave_sqlite::execute (const std::string &query, const Cell &parms)
       return false;
     }
 
+  // always call finalize on the statement
+  octave::unwind_action finalize_guard ([&stmt] () {
+    if (stmt)
+      {
+        sqlite3_finalize (stmt);
+        stmt = nullptr;
+      }
+  });
+
   for (size_t i = 0; i < parms.numel(); i++)
     {
       octave_value ov = parms(i);
@@ -395,13 +404,13 @@ bool octave_sqlite::execute (const std::string &query, const Cell &parms)
       // bind depending on type
       if(!ov.is_string() && ov.isempty())
         sqlite3_bind_null(stmt, i+1);
-      else if (ov.is_uint64_type() || ov.is_int64_type())
-        sqlite3_bind_int64(stmt, i+1, (sqlite3_int64)ov.int64_value());
       else if (ov.is_uint8_type() && ov.numel() > 1)
         {
           uint8NDArray arr = ov.uint8_array_value();
           sqlite3_bind_blob(stmt, i+1, arr.fortran_vec(), arr.numel(), SQLITE_TRANSIENT);
         }
+      else if (ov.isinteger())
+        sqlite3_bind_int64(stmt, i+1, (sqlite3_int64)ov.int64_value());
       else if (ov.islogical())
         sqlite3_bind_int(stmt, i+1, ov.is_true() ? 1 : 0);
       else if (ov.isnumeric())
@@ -420,12 +429,9 @@ bool octave_sqlite::execute (const std::string &query, const Cell &parms)
   if (res != SQLITE_DONE && res != SQLITE_OK)
     {
       std::string err = error_string(db, res);
-      sqlite3_finalize(stmt);
       error ("error executing statement %s",  err.c_str()); 
       return 0;
     }
-
-  sqlite3_finalize(stmt);
 
   return (res == SQLITE_DONE || res == SQLITE_OK);
 }
@@ -441,6 +447,15 @@ bool octave_sqlite::fetch (const std::string &query, octave_value &retval)
       error ("error preparing statement %s", error_string(db, rc).c_str()); 
       return false;
     }
+
+  // always call finalize on the statement
+  octave::unwind_action finalize_guard ([&stmt] () {
+    if (stmt)
+      {
+        sqlite3_finalize (stmt);
+        stmt = nullptr;
+      }
+  });
 
   int num_columns = sqlite3_column_count(stmt);
 
@@ -528,12 +543,9 @@ bool octave_sqlite::fetch (const std::string &query, octave_value &retval)
   if (rc != 0)
     {
       std::string err = error_string(db, rc);
-      sqlite3_finalize(stmt);
       error ("error executing statement %s",  err.c_str()); 
       return 0;
     }
-
-  sqlite3_finalize(stmt);
 
   return rc == 0;
 }

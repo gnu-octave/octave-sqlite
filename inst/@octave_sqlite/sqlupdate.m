@@ -111,19 +111,25 @@ function sqlupdate (db, tablename, data, filter, varargin)
       sql = [sql "," ];
     endif
     v = row.(cols{col});
+    if ! (isnumeric(v) || ischar(v) || islogical(v))
+      error ("Insertion of %s data in column '%s' data is not supported", class(v), cols{col});
+    endif
     if iscomplex(v)
       error ("Insertion of complex data in column '%s'  data is not supported", cols{col});
     elseif isa(v,"uint8")
-      if !isvector(v)
+      if !isvector(v) && !isempty(v)
         error ("Insertion of non vector uint8 data in column '%s' is not supported", cols{col});
       endif
     elseif !ischar(v)
       if numel(v) > 1
         error ("Insertion of non scalar data in column '%s' is not supported", cols{col});
       endif
+      if issparse(v)
+        v = full(v);
+      endif
       if isfloat(v) && isfinite(v) && fix(v) == v
         # convert whole numbers to int64 if can
-        if v <= intmax("int64") && v >= intmin("int64")
+        if v < intmax("int64") && v >= intmin("int64")
           v = int64(v);
         endif
       endif
@@ -182,18 +188,28 @@ endfunction
 %!   sqlwrite(db, "Test", t);
 %!   data = sqlread(db, 'Test');
 %!   assert(size(data), [2 2]);
-%!   assert({data(1,:).Id data(1,:).Name}, {1, 'Name1'}), 
-%!   assert({data(2,:).Id data(2,:).Name}, {2, 'Name2'}), 
+%!   if iscell(data(1,:).Name)
+%!     assert({data(1,:).Id data(1,:).Name{1}}, {1, 'Name1'}), 
+%!     assert({data(2,:).Id data(2,:).Name{1}}, {2, 'Name2'}), 
+%!   else
+%!     assert({data(1,:).Id data(1,:).Name}, {1, 'Name1'}), 
+%!     assert({data(2,:).Id data(2,:).Name}, {2, 'Name2'}), 
+%!   endif
 %!   t = table(['Name3'], 'VariableNames', {'Name'});
 %!   rf = rowfilter("Id");
 %!   rf = (rf.Id == 1);
 %!   sqlupdate(db, "Test", t, rf);
 %!   data = sqlread(db, 'Test');
 %!   assert(size(data), [2 2]);
-%!   assert({data(1,:).Id data(1,:).Name}, {1, 'Name3'}), 
-%!   assert({data(2,:).Id data(2,:).Name}, {2, 'Name2'}), 
-%!   close(db);
+%!   if iscell(data(1,:).Name)
+%!     assert({data(1,:).Id data(1,:).Name{1}}, {1, 'Name3'}), 
+%!     assert({data(2,:).Id data(2,:).Name{1}}, {2, 'Name2'}), 
+%!   else
+%!     assert({data(1,:).Id data(1,:).Name}, {1, 'Name3'}), 
+%!     assert({data(2,:).Id data(2,:).Name}, {2, 'Name2'}), 
+%!   endif
 %!
+%!   close(db);
 %! unwind_protect_cleanup
 %!   db = 0;
 %!   

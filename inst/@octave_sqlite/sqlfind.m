@@ -170,5 +170,9 @@ endfunction
 %!
 %! data = sqlfind(db, "Authors");
 %! assert(size(data), [1 5]) 
-%! assert(data{1,3}, 'Authors')
+%! if iscell(data{1,3})
+%!  assert(data{1,3}{1}, 'Authors')
+%! else
+%!  assert(data{1,3}, 'Authors')
+%! endif
 %! close (db);
