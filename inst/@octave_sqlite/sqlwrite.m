@@ -338,14 +338,14 @@ endfunction
 %!test
 %! # check precision of doubles isnt getting rid of digits, and other data types
 %! testfile = tempname;
-%! t = struct("Id", {int8(1); int64(2); 3}, "Value", {pi; 17.0000001; Inf}, 'Name', {"Pi value"; "Value with a '"; ""}, "Flag", {true; false; NaN});
 %! unwind_protect
 %!   db = sqlite(testfile, "create");
+%!   execute(db, "CREATE TABLE Test (Id INTEGER, Value, Name TEXT, Flag INTEGER)")
+%!   t = struct("Id", {int8(1); int64(2); 3}, "Value", {pi; 17.0000001; Inf}, 'Name', {"Pi value"; "Value with a '"; ""}, "Flag", {true; false; NaN});
 %!   sqlwrite(db, "Test", t);
 %!   data = sqlread(db, 'Test', "DataReturnFormat", "struct");
 %!   assert(isstruct(data));
 %!   assert(size(data), [3 1]);
-%!   close(db);
 %!   assert(data(1).Id, 1);
 %!   assert(data(1).Value, pi, 10*eps);
 %!   assert(data(1).Name, "Pi value");
@@ -358,6 +358,46 @@ endfunction
 %!   assert(data(3).Value, Inf, 10*eps);
 %!   assert(data(3).Name, "");
 %!   assert(data(3).Flag, []);
+%!   # some that should work with some conversions occuring
+%!   sqlwrite (db, "Test", struct ("Id", 4, "Name", ["ab", char(0), "cd"]))
+%!   data1 = sqlread(db, 'Test', "DataReturnFormat", "struct")(4);
+%!   assert(data1.Id, 4);
+%!   assert(data1.Value, []);
+%!   # since name has null, stored as uint8 data
+%!   assert(isa(data1.Name, "uint8"));
+%!   sqlwrite (db, "Test", struct ("Id", 5, "Value", int32 (5), "Name", int32 (5)))
+%!   data2 = sqlread(db, 'Test', "DataReturnFormat", "struct")(5);
+%!   assert(data2.Id, 5);
+%!   assert(data2.Value, 5);
+%!   assert(data2.Name, "5");
+%!   sqlwrite (db, "Test", struct ("Id", 6, "Value", 6, "Name", 6))
+%!   data3 = sqlread(db, 'Test', "DataReturnFormat", "struct")(6);
+%!   assert(data3.Id, 6);
+%!   assert(data3.Value, 6);
+%!   assert(data3.Name, "6");
+%!   sqlwrite (db, "Test", struct ("Id", 7, "Value", sparse(5)))
+%!   data4 = sqlread(db, 'Test', "DataReturnFormat", "struct")(7);
+%!   assert(data4.Id, 7);
+%!   assert(data4.Value, 5);
+%!   assert(data4.Name, []);
+%!   # some ones that should fail
+%!   data5 = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data5), [7 1]);
+%!   fail('sqlwrite (db, "Test", struct ("Id", 8, "Value", uint64(intmax("int64"))+1))', "int64 data in column Value exceeds value")
+%!   fail('sqlwrite (db, "Test", struct ("Id", 8, "Value", [1 2 3]))', "Insertion of non scalar data in column")
+%!   fail('sqlwrite (db, "Test", struct ("Id", 8, "Value", 1+2i))', "Insertion of complex data in column")
+%!   fail('sqlwrite (db, "Test", struct ("Id", 8, "Value", @strcmp))', "Insertion of function_handle data in column")
+%!   # one good, one bad
+%!   fail('sqlwrite (db, "Test", struct ("Id", {8;9}, "Value", {6;@strcmp}))', "Insertion of function_handle data in column");
+%!   # no extra data was ever written
+%!   data5 = sqlread(db, 'Test', "DataReturnFormat", "struct");
+%!   assert(size(data5), [7 1]);
+%!   # also to new table ?
+%!   fail('sqlwrite (db, "Test1", struct ("Id", {8;9}, "Value", {6;@strcmp}))', "Insertion of function_handle data in column");
+%!   # no extra data was ever written
+%!   fail('sqlread(db, "Test1", "DataReturnFormat", "struct")', "no such table: Test1")
+%!   
+%!   close(db);
 %! unwind_protect_cleanup
 %!   db = 0;
 %!   
